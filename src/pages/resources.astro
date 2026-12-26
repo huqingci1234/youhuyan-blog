@@ -1,0 +1,254 @@
+---
+export const prerender = true;
+
+import GridLayout from "@layouts/grid.astro";
+import BackwardButton from "@components/backwardButton.astro";
+
+const apiBase = "https://br-cold-dust-bogwe8nf-yhyapi.compute.c-11.us-east-2.aws.neon.tech";
+---
+
+<GridLayout title="资源更新" description="尤湖沿科技资源发布中心 · 最新发布内容自动同步">
+    <div class="w-full rounded-(--radius-large) overflow-hidden relative">
+        <section class="card-base z-10 px-5 py-6 sm:px-8 sm:py-8 relative w-full" id="resource-feed" data-api-base={apiBase}>
+            <BackwardButton currentPath={Astro.url.pathname} />
+            <header class="mb-7">
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-3">
+                    <div>
+                        <span class="text-xs tracking-[0.18em] font-semibold text-(--primary)">RESOURCE UPDATES</span>
+                        <h1 class="text-3xl font-bold text-neutral-900 dark:text-neutral-100 mt-2">资源更新</h1>
+                    </div>
+                    <a class="resource-admin-link" href={apiBase + "/"} target="_blank" rel="noopener noreferrer">进入发布后台 ↗</a>
+                </div>
+                <p class="text-sm text-neutral-600 dark:text-neutral-400">后台发布后自动同步。这里只展示资源标题、支持端和更新内容。</p>
+            </header>
+
+            <form id="resource-search" class="resource-search mb-6">
+                <input id="resource-query" type="search" placeholder="搜索标题、支持端或更新内容" aria-label="搜索资源" />
+                <button type="submit">搜索</button>
+            </form>
+
+            <div class="flex items-center justify-between gap-3 mb-4">
+                <h2 class="text-lg font-bold text-neutral-900 dark:text-neutral-100">最新发布</h2>
+                <span id="resource-count" class="text-xs text-neutral-500 dark:text-neutral-400">正在连接云端资源库…</span>
+            </div>
+            <p id="resource-status" class="text-sm text-neutral-500 dark:text-neutral-400 mb-4" role="status" aria-live="polite">正在读取最新资源…</p>
+            <div id="resource-list" class="resource-list"></div>
+        </section>
+    </div>
+</GridLayout>
+
+<style>
+    .resource-admin-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 40px;
+        padding: 0 15px;
+        border: 1px solid var(--line-divider);
+        border-radius: 12px;
+        color: var(--primary);
+        font-size: 13px;
+        font-weight: 700;
+        transition: background .2s, border-color .2s, transform .2s;
+    }
+    .resource-admin-link:hover {
+        background: color-mix(in oklch, var(--primary), transparent 92%);
+        border-color: var(--primary);
+        transform: translateY(-1px);
+    }
+    .resource-search {
+        display: flex;
+        gap: 9px;
+    }
+    .resource-search input {
+        flex: 1;
+        min-width: 0;
+        height: 44px;
+        padding: 0 14px;
+        border: 1px solid var(--line-divider);
+        border-radius: 12px;
+        color: var(--font-color);
+        background: var(--card-bg);
+        outline: none;
+    }
+    .resource-search input:focus {
+        border-color: var(--primary);
+    }
+    .resource-search button {
+        min-width: 72px;
+        padding: 0 16px;
+        border: 1px solid var(--primary);
+        border-radius: 12px;
+        background: var(--primary);
+        color: white;
+        font-weight: 700;
+    }
+    .resource-list {
+        display: grid;
+        gap: 13px;
+    }
+    .resource-card {
+        padding: 18px 19px;
+        border: 1px solid var(--line-divider);
+        border-radius: 15px;
+        background: color-mix(in oklch, var(--card-bg), transparent 3%);
+        transition: border-color .2s, transform .2s;
+    }
+    .resource-card:hover {
+        border-color: color-mix(in oklch, var(--primary), transparent 35%);
+        transform: translateY(-1px);
+    }
+    .resource-field + .resource-field {
+        margin-top: 13px;
+    }
+    .resource-label {
+        margin-bottom: 6px;
+        color: var(--primary);
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: .08em;
+    }
+    .resource-title {
+        color: var(--title-color);
+        font-size: 17px;
+        font-weight: 750;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+    }
+    .resource-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+    }
+    .resource-tag {
+        padding: 4px 10px;
+        border: 1px solid color-mix(in oklch, var(--primary), transparent 72%);
+        border-radius: 999px;
+        background: color-mix(in oklch, var(--primary), transparent 91%);
+        color: var(--primary);
+        font-size: 12px;
+        font-weight: 650;
+    }
+    .resource-update {
+        color: var(--font-color);
+        font-size: 13px;
+        line-height: 1.8;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+    .resource-date {
+        margin-top: 12px;
+        color: var(--secondary);
+        font-size: 11px;
+        text-align: right;
+    }
+    .resource-empty {
+        padding: 32px 16px;
+        border: 1px dashed var(--line-divider);
+        border-radius: 14px;
+        color: var(--secondary);
+        font-size: 13px;
+        text-align: center;
+    }
+    @media (max-width: 520px) {
+        .resource-card { padding: 15px; }
+        .resource-title { font-size: 16px; }
+        .resource-search button { min-width: 64px; padding: 0 12px; }
+    }
+</style>
+
+<script>
+    function initResourceFeed() {
+        const root = document.getElementById("resource-feed");
+        if (!root || root.dataset.initialized === "true") return;
+        root.dataset.initialized = "true";
+
+        const apiBase = root.dataset.apiBase || "";
+        const form = document.getElementById("resource-search");
+        const input = document.getElementById("resource-query");
+        const list = document.getElementById("resource-list");
+        const status = document.getElementById("resource-status");
+        const count = document.getElementById("resource-count");
+
+        const make = (tag, className, value) => {
+            const node = document.createElement(tag);
+            if (className) node.className = className;
+            if (value !== undefined) node.textContent = value;
+            return node;
+        };
+
+        const render = (items) => {
+            list.replaceChildren();
+            count.textContent = items.length + " 条";
+            if (!items.length) {
+                list.append(make("div", "resource-empty", "暂时还没有发布资源。后台发布后，这里会自动显示最新内容。"));
+                return;
+            }
+
+            items.forEach((item) => {
+                const card = make("article", "resource-card");
+                const titleField = make("div", "resource-field");
+                titleField.append(make("div", "resource-label", "标题"));
+                titleField.append(make("h3", "resource-title", item.title || "未命名资源"));
+
+                const platformField = make("div", "resource-field");
+                platformField.append(make("div", "resource-label", "支持端"));
+                const tags = make("div", "resource-tags");
+                const platforms = Array.isArray(item.tags) ? item.tags : [];
+                (platforms.length ? platforms : ["待确认"]).forEach((platform) => {
+                    tags.append(make("span", "resource-tag", String(platform)));
+                });
+                platformField.append(tags);
+
+                const updateField = make("div", "resource-field");
+                updateField.append(make("div", "resource-label", "更新内容"));
+                updateField.append(make("p", "resource-update", item.summary || item.description || "暂无更新说明"));
+
+                card.append(titleField, platformField, updateField);
+                if (item.updated_at) {
+                    const date = new Date(Number(item.updated_at));
+                    if (!Number.isNaN(date.getTime())) {
+                        card.append(make("div", "resource-date", "更新于 " + new Intl.DateTimeFormat("zh-CN", { dateStyle: "medium" }).format(date)));
+                    }
+                }
+                list.append(card);
+            });
+        };
+
+        const load = async (query = "") => {
+            status.textContent = "正在读取最新资源…";
+            count.textContent = "同步中…";
+            try {
+                const endpoint = new URL(apiBase + "/api/public/notes");
+                if (query.trim()) endpoint.searchParams.set("q", query.trim());
+                const response = await fetch(endpoint.toString(), {
+                    method: "GET",
+                    headers: { "Accept": "application/json" },
+                    cache: "no-store"
+                });
+                if (!response.ok) throw new Error("HTTP " + response.status);
+                const data = await response.json();
+                const items = Array.isArray(data.notes) ? data.notes : [];
+                render(items);
+                status.textContent = items.length ? "已连接 Neon 云端资源库，内容实时读取。" : "云端连接正常，目前还没有已发布资源。";
+            } catch (error) {
+                count.textContent = "暂不可用";
+                status.textContent = "暂时无法连接云端资源库，请稍后刷新重试。";
+                list.replaceChildren(make("div", "resource-empty", "资源加载失败：" + String(error.message || error)));
+            }
+        };
+
+        form.addEventListener("submit", (event) => {
+            event.preventDefault();
+            load(input.value);
+        });
+        load();
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initResourceFeed, { once: true });
+    } else {
+        initResourceFeed();
+    }
+    document.addEventListener("swup:contentReplaced", initResourceFeed);
+</script>
