@@ -39,7 +39,6 @@ if (footerConfig.enable) {
             <div class="mb-2" set:html={customFooterHtml}></div>
         )}
         <div class="mb-3 text-center text-sm leading-7">
-            <div>本站已稳定运行了 <span id="site-running-time" class="font-semibold tabular-nums">计算中…</span></div>
             <div>本站所有内容来自公开互联网，仅用于产品评测、经验分享与学习交流。小站无会员、无需注册，能帮到你就好</div>
             <div>侵权删除 / 合规反馈 / 内容投稿 联系邮箱（# 替换为 @）：<a class="transition link text-(--primary) font-medium" href="mailto:89181207@aliyun.com">89181207#aliyun.com</a></div>
         </div>
@@ -47,6 +46,7 @@ if (footerConfig.enable) {
         <a class="transition link text-(--primary) font-medium" href={url('rss/')} onclick={`event.preventDefault(); navigateToPage('${url('rss/')}')`}>RSS</a> /
         <a class="transition link text-(--primary) font-medium" href={url('atom/')} onclick={`event.preventDefault(); navigateToPage('${url('atom/')}')`}>Atom</a> /
         <a class="transition link text-(--primary) font-medium" target="_blank" href={url('sitemap-index.xml')}>Sitemap</a><br>
+        <div class="mt-3 text-center text-sm leading-7">本站已稳定运行了 <span id="site-running-time" class="font-semibold tabular-nums">计算中…</span></div>
         Powered by
         <a class="transition link text-(--primary) font-medium" target="_blank" href="https://astro.build">Astro</a> &
         <a class="transition link text-(--primary) font-medium" target="_blank" href="https://github.com/Spr-Aachen/Twilight">Twilight</a>&nbsp; Version <a class="transition link text-(--primary) font-medium" target="_blank" href="https://github.com/Spr-Aachen/Twilight/releases">1.0</a><br>
