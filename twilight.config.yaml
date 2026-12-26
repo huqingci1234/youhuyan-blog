@@ -5,7 +5,7 @@ site:
     # 站点标题
     title: "尤湖沿资源更新"
     # 站点副标题
-    subtitle: "软件资源 · 开源项目 · 实用工具"
+    subtitle: ""
     # 语言配置
     lang: "zh-CN"
     # 翻译配置
@@ -76,8 +76,7 @@ site:
             homeText:
                 enable: false
                 title: "尤湖沿资源更新"
-                subtitle:
-                    - "软件资源 · 开源项目 · 实用工具"
+                subtitle: []
                 typewriter:
                     enable: false
                     speed: 111
