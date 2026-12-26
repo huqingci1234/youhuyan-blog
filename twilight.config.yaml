@@ -74,7 +74,7 @@ site:
         banner:
             # 横幅文本配置
             homeText:
-                enable: true
+                enable: false
                 title: "尤湖沿科技资源博客"
                 subtitle:
                     - "软件资源 · 开源项目 · 实用工具"
