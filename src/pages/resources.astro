@@ -7,19 +7,10 @@ import BackwardButton from "@components/backwardButton.astro";
 const apiBase = "https://br-cold-dust-bogwe8nf-yhyapi.compute.c-11.us-east-2.aws.neon.tech";
 ---
 
-<GridLayout title="资源更新" description="尤湖沿科技资源发布中心 · 最新发布内容自动同步">
+<GridLayout title="资源更新">
     <div class="resource-page-shell w-full rounded-(--radius-large) overflow-hidden relative">
         <section class="card-base resource-main z-10 px-5 py-6 sm:px-8 sm:py-8 relative w-full" id="resource-feed" data-api-base={apiBase}>
             <BackwardButton currentPath={Astro.url.pathname} />
-            <header class="mb-7">
-                <div class="flex flex-wrap items-center justify-between gap-4 mb-3">
-                    <div>
-                        <h1 class="text-3xl font-bold text-neutral-900 dark:text-neutral-100 mt-2">资源更新</h1>
-                    </div>
-                </div>
-                <p class="text-sm text-neutral-600 dark:text-neutral-400">后台发布后自动同步。这里只展示资源标题、支持端和更新内容。</p>
-            </header>
-
             <form id="resource-search" class="resource-search mb-6">
                 <input id="resource-query" type="search" placeholder="搜索标题、支持端或更新内容" aria-label="搜索资源" />
                 <button type="submit">搜索</button>
