@@ -17,7 +17,7 @@ import DropdownPanel from "@/components/common/DropdownPanel.svelte";
 import Icon from "@components/common/icon.svelte";
 
 
-const seq: WALLPAPER_MODE[] = [WALLPAPER_BANNER, WALLPAPER_FULLSCREEN, WALLPAPER_NONE];
+const seq: WALLPAPER_MODE[] = [WALLPAPER_FULLSCREEN, WALLPAPER_NONE];
 let mode: WALLPAPER_MODE = $state(siteConfig.wallpaper.mode || WALLPAPER_BANNER);
 let isOpen = $state(false);
 
@@ -54,6 +54,11 @@ function handleClickOutside(event: MouseEvent) {
 
 onMount(() => {
     mode = getStoredWallpaperMode();
+    // 横幅模式已从切换菜单移除，旧设备保存的横幅选项自动转为全屏壁纸。
+    if (mode === WALLPAPER_BANNER) {
+        mode = WALLPAPER_FULLSCREEN;
+        setWallpaperMode(mode);
+    }
     document.addEventListener("click", handleClickOutside);
     return () => {
         document.removeEventListener("click", handleClickOutside);
@@ -77,14 +82,6 @@ onMount(() => {
     </button>
     <div id="wallpaper-mode-panel" class="absolute transition top-11 -right-2 pt-5" class:float-panel-closed={!isOpen}>
         <DropdownPanel>
-            <DropdownItem
-                    isActive={mode === WALLPAPER_BANNER}
-                    isLast={false}
-                    onclick={() => switchWallpaperMode(WALLPAPER_BANNER)}
-            >
-                <Icon icon="material-symbols:image-outline" class="text-[1.25rem] mr-3"></Icon>
-                {i18n(I18nKey.wallpaperBanner)}
-            </DropdownItem>
             <DropdownItem
                     isActive={mode === WALLPAPER_FULLSCREEN}
                     isLast={false}
