@@ -8,6 +8,19 @@ import { url } from "@utils/url";
 
 const currentYear = new Date().getFullYear();
 
+const siteStartTimestamp = new Date("2022-10-15T10:08:00+08:00").getTime();
+const getRunningTimeText = (now = Date.now()) => {
+    let seconds = Math.max(0, Math.floor((now - siteStartTimestamp) / 1000));
+    const days = Math.floor(seconds / 86400);
+    seconds %= 86400;
+    const hours = Math.floor(seconds / 3600);
+    seconds %= 3600;
+    const minutes = Math.floor(seconds / 60);
+    seconds %= 60;
+    return days + " 天 " + hours + " 小时 " + minutes + " 分钟 " + seconds + " 秒";
+};
+const initialRunningTime = getRunningTimeText();
+
 // HTML 内容获取逻辑
 let customFooterHtml = "";
 if (footerConfig.enable) {
@@ -50,11 +63,11 @@ if (footerConfig.enable) {
             <div>本站所有内容来自公开互联网，仅用于产品评测、经验分享与学习交流。小站无会员、无需注册，能帮到你就好</div>
             <div>侵权删除 / 合规反馈 / 内容投稿 联系邮箱（# 替换为 @）：<a class="transition link text-(--primary) font-medium" href="mailto:89181207@aliyun.com">89181207#aliyun.com</a></div>
         </div>
-        <div class="mt-2 text-center text-sm leading-7">本站已稳定运行了 <span id="site-running-time" class="font-semibold tabular-nums">计算中…</span></div>
+        <div class="mt-2 text-center text-sm leading-7">本站已稳定运行了 <span id="site-running-time" class="font-semibold tabular-nums">{initialRunningTime}</span></div>
     </div>
 </div>
 
-<script is:inline>
+<script>
 (() => {
     const startTime = new Date("2022-10-15T10:08:00+08:00").getTime();
     const updateRunningTime = () => {
