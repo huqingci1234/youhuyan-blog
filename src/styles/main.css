@@ -707,11 +707,16 @@ html:not(.dark) {
     isolation: isolate;
     background-color: transparent !important;
 }
+html:not(.dark) body {
+    position: relative;
+    z-index: 1;
+    background-color: transparent !important;
+}
 html:not(.dark)::before {
     content: "";
     position: fixed;
     inset: 0;
-    z-index: -1;
+    z-index: 0;
     pointer-events: none;
     background-image: url("/youhuyan-blog/assets/images/yhy-lake-blossom-bg.svg");
     background-repeat: no-repeat;
