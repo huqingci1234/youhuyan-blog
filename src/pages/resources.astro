@@ -8,8 +8,8 @@ const apiBase = "https://br-cold-dust-bogwe8nf-yhyapi.compute.c-11.us-east-2.aws
 ---
 
 <GridLayout title="资源更新" description="尤湖沿科技资源发布中心 · 最新发布内容自动同步">
-    <div class="w-full rounded-(--radius-large) overflow-hidden relative">
-        <section class="card-base z-10 px-5 py-6 sm:px-8 sm:py-8 relative w-full" id="resource-feed" data-api-base={apiBase}>
+    <div class="resource-page-shell w-full rounded-(--radius-large) overflow-hidden relative">
+        <section class="card-base resource-main z-10 px-5 py-6 sm:px-8 sm:py-8 relative w-full" id="resource-feed" data-api-base={apiBase}>
             <BackwardButton currentPath={Astro.url.pathname} />
             <header class="mb-7">
                 <div class="flex flex-wrap items-center justify-between gap-4 mb-3">
@@ -38,7 +38,7 @@ const apiBase = "https://br-cold-dust-bogwe8nf-yhyapi.compute.c-11.us-east-2.aws
 </GridLayout>
 
 <style>
-    .resource-admin-link {
+    .resource-page-shell {\n        padding: 14px;\n        background: #f3f5f7;\n        border-radius: var(--radius-large);\n    }\n    .resource-main {\n        background: #ffffff !important;\n        color: #202833 !important;\n        border: 1px solid #e4e8ed;\n        box-shadow: 0 8px 28px rgba(25, 39, 55, .06);\n    }\n    .resource-main h1, .resource-main h2, .resource-main .resource-title { color: #202833 !important; }\n    .resource-main p, .resource-main #resource-count { color: #66717e; }\n    .resource-search input { background: #ffffff; color: #202833; border-color: #dce2e8; }\n    .resource-card { background: #fbfcfd; border-color: #e3e8ee; }\n    .resource-update { color: #394553; }\n    .resource-empty { background: #fbfcfd; color: #66717e; border-color: #dce2e8; }\n    .resource-admin-link {
         display: inline-flex;
         align-items: center;
         justify-content: center;
