@@ -96,7 +96,7 @@ if (footerConfig.enable) {
 })();
 </script>
 
-<script>
+<script is:inline>
 (() => {
     const startTime = new Date("2022-10-15T10:08:00+08:00").getTime();
     const updateRunningTime = () => {
@@ -113,5 +113,6 @@ if (footerConfig.enable) {
     };
     updateRunningTime();
     window.setInterval(updateRunningTime, 1000);
+    document.addEventListener("astro:page-load", updateRunningTime);
 })();
 </script>
