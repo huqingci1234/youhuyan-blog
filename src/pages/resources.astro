@@ -16,7 +16,6 @@ const apiBase = "https://br-cold-dust-bogwe8nf-yhyapi.compute.c-11.us-east-2.aws
                     <div>
                         <h1 class="text-3xl font-bold text-neutral-900 dark:text-neutral-100 mt-2">资源更新</h1>
                     </div>
-                    <a class="resource-admin-link" href={apiBase + "/"} target="_blank" rel="noopener noreferrer">进入发布后台 ↗</a>
                 </div>
                 <p class="text-sm text-neutral-600 dark:text-neutral-400">后台发布后自动同步。这里只展示资源标题、支持端和更新内容。</p>
             </header>
@@ -37,25 +36,7 @@ const apiBase = "https://br-cold-dust-bogwe8nf-yhyapi.compute.c-11.us-east-2.aws
 </GridLayout>
 
 <style>
-    .resource-page-shell {\n        padding: 14px;\n        background: #f3f5f7;\n        border-radius: var(--radius-large);\n    }\n    .resource-main {\n        background: #ffffff !important;\n        color: #202833 !important;\n        border: 1px solid #e4e8ed;\n        box-shadow: 0 8px 28px rgba(25, 39, 55, .06);\n    }\n    .resource-main h1, .resource-main h2, .resource-main .resource-title { color: #202833 !important; }\n    .resource-main p, .resource-main #resource-count { color: #66717e; }\n    .resource-search input { background: #ffffff; color: #202833; border-color: #dce2e8; }\n    .resource-card { background: #fbfcfd; border-color: #e3e8ee; }\n    .resource-update { color: #394553; }\n    .resource-empty { background: #fbfcfd; color: #66717e; border-color: #dce2e8; }\n    .resource-admin-link {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        min-height: 40px;
-        padding: 0 15px;
-        border: 1px solid var(--line-divider);
-        border-radius: 12px;
-        color: var(--primary);
-        font-size: 13px;
-        font-weight: 700;
-        transition: background .2s, border-color .2s, transform .2s;
-    }
-    .resource-admin-link:hover {
-        background: color-mix(in oklch, var(--primary), transparent 92%);
-        border-color: var(--primary);
-        transform: translateY(-1px);
-    }
-    .resource-search {
+    .resource-page-shell {\n        padding: 14px;\n        background: #f3f5f7;\n        border-radius: var(--radius-large);\n    }\n    .resource-main {\n        background: #ffffff !important;\n        color: #202833 !important;\n        border: 1px solid #e4e8ed;\n        box-shadow: 0 8px 28px rgba(25, 39, 55, .06);\n    }\n    .resource-main h1, .resource-main h2, .resource-main .resource-title { color: #202833 !important; }\n    .resource-main p, .resource-main #resource-count { color: #66717e; }\n    .resource-search input { background: #ffffff; color: #202833; border-color: #dce2e8; }\n    .resource-card { background: #fbfcfd; border-color: #e3e8ee; }\n    .resource-update { color: #394553; }\n    .resource-empty { background: #fbfcfd; color: #66717e; border-color: #dce2e8; }\n    .resource-search {
         display: flex;
         gap: 9px;
     }
