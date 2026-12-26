@@ -701,3 +701,40 @@
 :root:not(.dark) .custom-md spoiler {
     --_spoiler-mask: color-mix(in oklch, var(--primary) 55%, white 45%);
 }
+
+/* 尤湖沿资源更新：仅替换白天模式的页面背景，不触碰内容布局与组件 */
+html:not(.dark) {
+    isolation: isolate;
+    background-color: transparent !important;
+}
+html:not(.dark)::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: url("/youhuyan-blog/assets/images/yhy-lake-blossom-bg.svg");
+    background-repeat: no-repeat;
+    background-position: center center;
+    background-size: cover;
+    transform: scale(1.035);
+    transform-origin: center center;
+    animation: yhy-background-drift 48s ease-in-out infinite alternate;
+    will-change: transform;
+}
+@keyframes yhy-background-drift {
+    from { transform: scale(1.035) translate3d(0, 0, 0); }
+    to { transform: scale(1.09) translate3d(-0.5%, -0.35%, 0); }
+}
+@media (max-width: 767px) {
+    html:not(.dark)::before {
+        background-position: 58% center;
+        animation-duration: 60s;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    html:not(.dark)::before {
+        animation: none;
+        transform: none;
+    }
+}
