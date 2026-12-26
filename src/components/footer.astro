@@ -48,20 +48,20 @@ if (footerConfig.enable) {
 
     </div>
 
-<div id="site-view-counter" class="mt-3 mb-1 text-center text-sm text-neutral-500 dark:text-neutral-400" aria-live="polite" hidden>
-    <span>本站累计访问次数：</span><span id="site-view-count" class="font-semibold tabular-nums">—</span>
+<div id="site-view-counter" class="mt-3 mb-1 text-center text-sm text-neutral-500 dark:text-neutral-400" aria-live="polite">
+    <span>本站累计访问次数：</span><span id="site-view-count" class="font-semibold tabular-nums">读取中…</span>
 </div>
 
-<script>
-    const initSiteViewCounter = () => {
+<script is:inline>
+(() => {
+    const init = () => {
         const counter = document.getElementById("site-view-counter");
         const number = document.getElementById("site-view-count");
         if (!counter || !number) return;
-        let lastPath = "";
         const countVisit = async () => {
             const path = window.location.pathname;
-            if (path === lastPath) return;
-            lastPath = path;
+            if (window.__yhyCounterLastPath === path) return;
+            window.__yhyCounterLastPath = path;
             try {
                 const response = await fetch("https://br-cold-dust-bogwe8nf-yhyapi.compute.c-11.us-east-2.aws.neon.tech/api/public/stats", {
                     method: "GET",
@@ -69,24 +69,35 @@ if (footerConfig.enable) {
                     cache: "no-store",
                     credentials: "omit"
                 });
-                if (!response.ok) throw new Error("Counter unavailable");
+                if (!response.ok) throw new Error("HTTP " + response.status);
                 const data = await response.json();
-                if (Number.isFinite(Number(data.views))) {
-                    number.textContent = Number(data.views).toLocaleString("zh-CN");
-                    counter.hidden = false;
-                }
-            } catch {
-                counter.hidden = true;
+                const views = Number(data.views);
+                if (!Number.isFinite(views) || views < 0) throw new Error("Invalid counter value");
+                number.textContent = views.toLocaleString("zh-CN");
+            } catch (error) {
+                number.textContent = "暂时无法读取";
+                console.error("[site-view-counter]", error);
+                window.__yhyCounterLastPath = "";
             }
         };
         countVisit();
-        document.addEventListener("swup:contentReplaced", countVisit);
-        document.addEventListener("astro:page-load", countVisit);
+        if (!window.__yhyCounterEventsBound) {
+            window.__yhyCounterEventsBound = true;
+            document.addEventListener("swup:contentReplaced", () => {
+                window.__yhyCounterLastPath = "";
+                countVisit();
+            });
+            document.addEventListener("astro:page-load", () => {
+                window.__yhyCounterLastPath = "";
+                countVisit();
+            });
+        }
     };
     if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", initSiteViewCounter, { once: true });
+        document.addEventListener("DOMContentLoaded", init, { once: true });
     } else {
-        initSiteViewCounter();
+        init();
     }
+})();
 </script>
 </div>
