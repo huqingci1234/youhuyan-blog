@@ -32,56 +32,44 @@ if (footerConfig.enable) {
 }
 ---
 
+
 <div class="transition border-t border-black/10 dark:border-white/15 my-10 border-dashed mx-32"></div>
 <div class="transition border-dashed border-[oklch(85%_0.01_var(--hue))] dark:border-white/15 rounded-2xl mb-12 flex flex-col items-center justify-center px-6">
     <div class="transition text-50 text-base text-center leading-7">
-        {customFooterHtml && (
-            <div class="mb-2" set:html={customFooterHtml}></div>
-        )}
-        <div class="mb-3 text-center text-sm leading-7">
-            <div>本站所有内容来自公开互联网，仅用于产品评测、经验分享与学习交流。小站无会员、无需注册，能帮到你就好</div>
-            <div>侵权删除 / 合规反馈 / 内容投稿 联系邮箱（# 替换为 @）：<a class="transition link text-(--primary) font-medium" href="mailto:89181207@aliyun.com">89181207#aliyun.com</a></div>
-        </div>
         &copy; <span id="copyright-year">{currentYear}</span> 尤湖沿科技（New Zealand）事业部. All Rights Reserved.<br>
         <a class="transition link text-(--primary) font-medium" href={url('rss/')} onclick={`event.preventDefault(); navigateToPage('${url('rss/')}')`}>RSS</a> /
         <a class="transition link text-(--primary) font-medium" href={url('atom/')} onclick={`event.preventDefault(); navigateToPage('${url('atom/')}')`}>Atom</a> /
         <a class="transition link text-(--primary) font-medium" target="_blank" href={url('sitemap-index.xml')}>Sitemap</a><br>
-        <div class="mt-3 text-center text-sm leading-7">本站已稳定运行了 <span id="site-running-time" class="font-semibold tabular-nums">计算中…</span></div>
         Powered by
         <a class="transition link text-(--primary) font-medium" target="_blank" href="https://astro.build">Astro</a> &
         <a class="transition link text-(--primary) font-medium" target="_blank" href="https://github.com/Spr-Aachen/Twilight">Twilight</a>&nbsp; Version <a class="transition link text-(--primary) font-medium" target="_blank" href="https://github.com/Spr-Aachen/Twilight/releases">1.0</a><br>
-
+        {customFooterHtml && (
+            <div class="my-2" set:html={customFooterHtml}></div>
+        )}
+        <div class="mt-3 mb-1 text-center text-sm leading-7">
+            <div>本站所有内容来自公开互联网，仅用于产品评测、经验分享与学习交流。小站无会员、无需注册，能帮到你就好</div>
+            <div>侵权删除 / 合规反馈 / 内容投稿 联系邮箱（# 替换为 @）：<a class="transition link text-(--primary) font-medium" href="mailto:89181207@aliyun.com">89181207#aliyun.com</a></div>
+        </div>
+        <div class="mt-2 text-center text-sm leading-7">本站已稳定运行了 <span id="site-running-time" class="font-semibold tabular-nums">计算中…</span></div>
     </div>
-
-<div id="site-decorative-stats" class="mt-3 mb-1 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-center text-sm text-neutral-500 dark:text-neutral-400" aria-label="网站装饰数据">
-    <span>👨🏻‍💻 网站总访问量：<strong id="stat-total" class="font-semibold tabular-nums text-(--primary)"></strong></span>
-    <span>🌆 本站访客总数：<strong id="stat-visitors" class="font-semibold tabular-nums text-(--primary)"></strong></span>
-    <span>📈 今日访问总数：<strong id="stat-today" class="font-semibold tabular-nums text-(--primary)"></strong></span>
 </div>
-<div class="mb-2 text-center text-xs text-neutral-400 dark:text-neutral-500">以上为动态装饰数据，非真实访问统计</div>
 
 <script is:inline>
 (() => {
-    const day = new Date();
-    const dateKey = day.getFullYear() * 10000 + (day.getMonth() + 1) * 100 + day.getDate();
-    let seed = dateKey >>> 0;
-    const random = () => {
-        seed = (seed * 1664525 + 1013904223) >>> 0;
-        return seed / 4294967296;
+    const startTime = new Date("2022-10-15T10:08:00+08:00").getTime();
+    const updateRunningTime = () => {
+        const target = document.getElementById("site-running-time");
+        if (!target) return;
+        let seconds = Math.max(0, Math.floor((Date.now() - startTime) / 1000));
+        const days = Math.floor(seconds / 86400);
+        seconds %= 86400;
+        const hours = Math.floor(seconds / 3600);
+        seconds %= 3600;
+        const minutes = Math.floor(seconds / 60);
+        seconds %= 60;
+        target.textContent = days + " 天 " + hours + " 小时 " + minutes + " 分钟 " + seconds + " 秒";
     };
-    const format = value => value.toLocaleString("zh-CN");
-    const total = 278426 + Math.floor(random() * 850);
-    const visitors = 24813 + Math.floor(random() * 170);
-    const today = 92 + Math.floor(random() * 186);
-    const values = [
-        ["stat-total", total],
-        ["stat-visitors", visitors],
-        ["stat-today", today]
-    ];
-    values.forEach(([id, value]) => {
-        const node = document.getElementById(id);
-        if (node) node.textContent = format(value);
-    });
+    updateRunningTime();
+    window.setInterval(updateRunningTime, 1000);
 })();
 </script>
-</div>
