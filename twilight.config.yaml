@@ -163,6 +163,9 @@ analytics:
 navbar:
     links:
         - "Home"
+        - name: "资源更新"
+          url: "/resources/"
+          icon: "mdi:cloud-download-outline"
         - "Archive"
 
 # 侧边栏配置
