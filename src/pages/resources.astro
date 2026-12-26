@@ -27,9 +27,9 @@ const apiBase = "https://br-cold-dust-bogwe8nf-yhyapi.compute.c-11.us-east-2.aws
 
             <div class="flex items-center justify-between gap-3 mb-4">
                 <h2 class="text-lg font-bold text-neutral-900 dark:text-neutral-100">最新发布</h2>
-                <span id="resource-count" class="text-xs text-neutral-500 dark:text-neutral-400">正在连接云端资源库…</span>
+                <span id="resource-count" class="text-xs text-neutral-500 dark:text-neutral-400" aria-hidden="true"></span>
             </div>
-            <p id="resource-status" class="text-sm text-neutral-500 dark:text-neutral-400 mb-4" role="status" aria-live="polite">正在读取最新资源…</p>
+            <p id="resource-status" class="hidden" role="status" aria-live="polite"></p>
             <div id="resource-list" class="resource-list"></div>
         </section>
     </div>
@@ -185,11 +185,8 @@ const apiBase = "https://br-cold-dust-bogwe8nf-yhyapi.compute.c-11.us-east-2.aws
             const total = currentItems.length;
             const pageCount = Math.max(1, Math.ceil(total / pageSize));
             currentPage = Math.min(Math.max(1, currentPage), pageCount);
-            count.textContent = total + " 条";
-            if (!total) {
-                list.append(make("div", "resource-empty", "暂时还没有发布资源。后台发布后，这里会自动显示最新内容。"));
-                return;
-            }
+            count.textContent = total ? total + " 条" : "";
+            if (!total) return;
 
             const start = (currentPage - 1) * pageSize;
             currentItems.slice(start, start + pageSize).forEach((item) => {
@@ -246,8 +243,8 @@ const apiBase = "https://br-cold-dust-bogwe8nf-yhyapi.compute.c-11.us-east-2.aws
         };
 
         const load = async (query = "") => {
-            status.textContent = "正在读取最新资源…";
-            count.textContent = "同步中…";
+            status.textContent = "";
+            count.textContent = "";
             try {
                 const endpoint = new URL(apiBase + "/api/public/notes");
                 if (query.trim()) endpoint.searchParams.set("q", query.trim());
@@ -261,11 +258,11 @@ const apiBase = "https://br-cold-dust-bogwe8nf-yhyapi.compute.c-11.us-east-2.aws
                 currentItems = (Array.isArray(data.notes) ? data.notes : []).slice().sort((a, b) => timeValue(b.updated_at || b.created_at) - timeValue(a.updated_at || a.created_at));
                 currentPage = 1;
                 render();
-                status.textContent = currentItems.length ? "已连接 Neon 云端资源库，内容实时读取。" : "云端连接正常，目前还没有已发布资源。";
+                status.textContent = "";
             } catch (error) {
-                count.textContent = "暂不可用";
-                status.textContent = "暂时无法连接云端资源库，请稍后刷新重试。";
-                list.replaceChildren(make("div", "resource-empty", "资源加载失败：" + String(error.message || error)));
+                count.textContent = "";
+                status.textContent = "";
+                list.replaceChildren();
                 pagination.replaceChildren();
             }
         };
