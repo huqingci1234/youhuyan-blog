@@ -32,3 +32,49 @@ index 90e6de2..4bbefd9 100755
  android_cmake_build "$av3a_build"
  android_cmake_install "$av3a_build"
  
+diff --git a/buildscripts/include/cmake-android.sh b/buildscripts/include/cmake-android.sh
+index a14b6e9..4e0ace8 100644
+--- a/buildscripts/include/cmake-android.sh
++++ b/buildscripts/include/cmake-android.sh
+@@ -24,21 +24,22 @@ android_cmake_setup () {
+ android_cmake_setup () {
+-	local source_dir=$1
+-	local build_dir=$2
+-	shift 2
+-
+-	local ndk_dir="$DIR/sdk/android-ndk-${v_ndk}"
+-	local android_abi
+-	android_abi=$(android_cmake_abi)
+-
+-	cmake -S "$source_dir" -B "$build_dir" \
+-		-DCMAKE_TOOLCHAIN_FILE="$ndk_dir/build/cmake/android.toolchain.cmake" \
+-		-DANDROID_ABI="$android_abi" \
+-		-DANDROID_PLATFORM="android-${android_api:-24}" \
+-		-DANDROID_STL=c++_shared \
+-		-DCMAKE_BUILD_TYPE=Release \
+-		-DCMAKE_INSTALL_PREFIX=/usr/local \
+-		-DCMAKE_INSTALL_LIBDIR=lib \
+-		-DCMAKE_PREFIX_PATH="$prefix_dir/usr/local;$prefix_dir" \
+-		-DCMAKE_POSITION_INDEPENDENT_CODE=ON \
+-		"$@"
++	local source_dir=$1
++	local build_dir=$2
++	shift 2
++
++	local ndk_dir="$DIR/sdk/android-ndk-${v_ndk}"
++	local android_abi
++	android_abi=$(android_cmake_abi)
++
++	cmake -S "$source_dir" -B "$build_dir" \
++		-DCMAKE_TOOLCHAIN_FILE="$ndk_dir/build/cmake/android.toolchain.cmake" \
++		-DANDROID_ABI="$android_abi" \
++		-DANDROID_PLATFORM="android-${android_api:-24}" \
++		-DANDROID_STL=c++_shared \
++		-DCMAKE_BUILD_TYPE=Release \
++		-DCMAKE_INSTALL_PREFIX=/usr/local \
++		-DCMAKE_INSTALL_LIBDIR=lib \
++		-DCMAKE_PREFIX_PATH="$prefix_dir/usr/local;$prefix_dir" \
++		-DCMAKE_POSITION_INDEPENDENT_CODE=ON \
++		-DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
++		"$@"
+ }
