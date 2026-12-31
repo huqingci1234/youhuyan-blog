@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - '.github/workflows/manual-android-build.yml'
+      - 'app/src/main/res/drawable/ysc_icon.xml'
   workflow_dispatch:
     inputs:
       build_type:
