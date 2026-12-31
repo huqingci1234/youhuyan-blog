@@ -27,6 +27,24 @@ def digest(path):
     return result.hexdigest()
 
 
+def apply_patch(destination, patch):
+    """Apply the overlay with the destination as an isolated Git worktree root.
+
+    Destination directories commonly live inside this repository, so plain
+    `git apply` can discover the parent repository and resolve patch paths
+    against it instead of against the extracted Media3 tree.
+    """
+    git_marker = destination / '.git'
+    if git_marker.exists():
+        raise ValueError('Destination unexpectedly contains a .git directory')
+    subprocess.run(['git', 'init', '--quiet'], cwd=destination, check=True)
+    try:
+        subprocess.run(['git', 'apply', '--check', str(patch)], cwd=destination, check=True)
+        subprocess.run(['git', 'apply', '--whitespace=nowarn', str(patch)], cwd=destination, check=True)
+    finally:
+        shutil.rmtree(git_marker)
+
+
 def verify(destination):
     for relative, expected in LOCK['files'].items():
         path = destination / relative
@@ -88,8 +106,7 @@ def prepare(destination, archive=None):
                     continue
                 with zipped.open(entry) as source, target.open('wb') as output:
                     shutil.copyfileobj(source, output, 1024 * 1024)
-    subprocess.run(['git', 'apply', '--check', str(patch)], cwd=destination, check=True)
-    subprocess.run(['git', 'apply', '--whitespace=nowarn', str(patch)], cwd=destination, check=True)
+    apply_patch(destination, patch)
     verify(destination)
     marker.write_text(json.dumps({k: v for k, v in LOCK.items() if k != 'files'}, indent=2))
     print('Prepared:', destination)

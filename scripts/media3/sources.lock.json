@@ -6,7 +6,7 @@
   "fongmiRevision": "3c2cbe8ac742c2fe15eff52f03eeb3b1b648848d",
   "patchSha256": "19f21dcd4692aa614daba82b928f2adc486cce5e6566238d09f60ff8405715a2",
   "files": {
-    ".gitignore": "2acaddd5409a78f3332afdb4843cde118084b7e3ae81b57c512b676aa9accbea",
+    ".gitignore": "f1bf74f6d39f1f89279d715a8e0280a29bdd82ec11d89ca9a0198813c08bc3ab",
     "build.gradle.kts": "204d1a0880c99bcc10b2c00881c63582daee6c31c2a7bc89c973db3e85b20917",
     "RELEASENOTES.md": "52d5721642515afc0ae7207f3f7ba962ce1c51b6a44aa9890db7fa8a7217f173",
     "build-logic-settings/src/main/kotlin/androidx/media3/buildlogic/Media3Modules.kt": "c001f8b0537e894830968e9000fa68ec9ff87ec5255dc017b65d0e718c144679",
