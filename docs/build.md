@@ -10,7 +10,7 @@
   - Windows 这边在未跟踪的 `local.properties` 里写 `media3.dir=//wsl.localhost/Ubuntu-24.04/home/<用户>/ysc/media3/tree` 和 `media3.repo=<放包的目录>`（不写 `media3.repo` 时是检出目录下的 `.dependencies/media3-repo`；工作树各有各的 `local.properties`，要共用一份包就写绝对路径）。
   - 打包：在 Windows 运行 `python scripts/build_media3.py`。`media3.dir` 指向 WSL 时，它把构建交给 WSL 里的 `scripts/media3/wsl-build.sh`，用 Media3 自带的 Gradle 构建，再把各模块的 AAR 按 Maven 仓库的格式写进 `media3.repo`（整个目录替换）。第一次要十几分钟（下载 Gradle 和依赖），之后几分钟。**导入原生库或改动 Media3 目录之后必须重新运行**，否则应用拿到的还是旧包；`python scripts/build_media3.py --check` 会说包和目录是否一致，`scripts/release.py check` 也会核对，并拒绝没有原生库的包。没有这个目录时应用的 Gradle 一开始就报错并提示运行它。
   - 不用 WSL 也行：`media3.dir` 指向本机一个准备好的目录时，`build_media3.py` 就在本机用同样的方式构建（GitHub 的检查就是这样做的）。
-- 当前 MPV/FFmpeg 使用 NDK 30.0.16248370；其他原生模块还可能需要 NDK 28.2.13676358 和 CMake。不要把旧版分拆 FFmpeg 库与新版 `libffmpeg.so` 混装。
+- 当前 MPV/FFmpeg 使用 NDK 30.0.16248370；其他原生模块还可能需要 NDK 28.2.13676358 和 CMake。GitHub Actions 使用 Meson 1.11.0 构建 fontconfig 依赖。不要把旧版分拆 FFmpeg 库与新版 `libffmpeg.so` 混装。
 
 ```powershell
 python scripts/check.py --with-apks

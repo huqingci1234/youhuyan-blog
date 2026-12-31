@@ -34,7 +34,11 @@ jobs:
       - name: Install native build tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y autoconf pkgconf libtool ninja-build cmake gperf nasm patch ant meson
+          sudo apt-get install -y autoconf pkgconf libtool ninja-build cmake gperf nasm patch ant python3-venv
+          python3 -m venv "$RUNNER_TEMP/meson-venv"
+          "$RUNNER_TEMP/meson-venv/bin/python" -m pip install --disable-pip-version-check meson==1.11.0
+          echo "$RUNNER_TEMP/meson-venv/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/meson-venv/bin/meson" --version
       - name: Prepare hash-locked Media3 source
         run: python3 scripts/prepare_media.py
       - name: Prepare locked MPV and FFmpeg sources
