@@ -1,9 +1,5 @@
 name: Manual Android APK Build
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'gradle/libs.versions.toml'
   workflow_dispatch:
     inputs:
       build_type:
