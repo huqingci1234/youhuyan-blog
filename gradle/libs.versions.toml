@@ -1,4 +1,5 @@
 [versions]
+# Pinned Android build toolchain for the TV, mobile and tablet variants.
 agp = "9.5.3"
 python = "17.2.0"
 minSdk = "24"
