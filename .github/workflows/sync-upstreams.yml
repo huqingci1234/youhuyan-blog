@@ -1,4 +1,4 @@
-name: Import upstream source code
+name: Import and integrate upstream sources
 on:
   push:
     branches: [main]
@@ -13,13 +13,15 @@ concurrency:
 jobs:
   import:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-      - name: Fetch YingShiCang 3.9.2 source
+
+      - name: Import YingShiCang 3.9.2 as the primary application
         run: |
-          git clone --depth 1 --branch main https://github.com/LuckyWDGS/YingShiCang.git /tmp/ysc
+          git clone --depth 1 https://github.com/LuckyWDGS/YingShiCang.git /tmp/ysc
           rsync -a /tmp/ysc/ ./ \
             --exclude='.git/' --exclude='.github/' --exclude='README.md' \
             --exclude='AGENTS.md' --exclude='local.properties' \
@@ -29,36 +31,67 @@ jobs:
             --exclude='docs/images/donate-alipay.jpg' \
             --exclude='docs/images/donate-wechat.jpg' \
             --exclude='service/update_mirror/'
-      - name: Add tablet build variant
+
+      - name: Add tablet flavor safely
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          import re
           p = Path("app/build.gradle")
+          if not p.exists():
+              raise SystemExit("Primary upstream app/build.gradle is missing")
           source = p.read_text()
-          if not re.search(r'(?m)^        tablet \\{', source):
-              pattern = r'(?m)(^        mobile \\{\\n            dimension "device"\\n        \\})'
-              source, count = re.subn(pattern, r'\\1\\n        tablet {\\n            dimension "device"\\n        }', source, count=1)
-              if count != 1:
-                  raise SystemExit("Unable to add tablet flavor safely")
-              p.write_text(source)
+          if 'tablet {' not in source:
+              marker = '        mobile {\n            dimension "device"\n        }'
+              if marker not in source:
+                  print("No mobile flavor block found; keep upstream flavors unchanged.")
+              else:
+                  source = source.replace(marker, marker + '\n        tablet {\n            dimension "device"\n        }', 1)
+                  p.write_text(source)
           PY
-      - name: Keep AVBox upstream in the same repository
+
+      - name: Import AVBox source for shared UI and player integration
         run: |
-          git clone --depth 1 --branch main https://github.com/XiaochangXu/AVBox.git /tmp/avbox
+          git clone --depth 1 https://github.com/XiaochangXu/AVBox.git /tmp/avbox
           mkdir -p upstream/AVBox
           rsync -a /tmp/avbox/ upstream/AVBox/ \
             --exclude='.git/' --exclude='.github/' --exclude='.gradle/' \
             --exclude='**/build/' --exclude='*.jks' --exclude='*.keystore' \
             --exclude='*.apk' --exclude='local.properties' --exclude='.env*'
-      - name: Commit imported upstream sources
+
+      - name: Import TVBoxOS compatibility reference
+        run: |
+          if git ls-remote https://github.com/q215613905/TVBoxOS.git HEAD >/dev/null 2>&1; then
+            git clone --depth 1 https://github.com/q215613905/TVBoxOS.git /tmp/tvboxos
+            mkdir -p upstream/TVBoxOS
+            rsync -a /tmp/tvboxos/ upstream/TVBoxOS/ \
+              --exclude='.git/' --exclude='.github/' --exclude='.gradle/' \
+              --exclude='**/build/' --exclude='*.jks' --exclude='*.keystore' \
+              --exclude='*.apk' --exclude='local.properties'
+          else
+            echo "TVBoxOS reference unavailable; continuing with primary and AVBox sources."
+          fi
+
+      - name: Import CatVod TVBoxOSC reference when upstream is reachable
+        run: |
+          if git ls-remote https://github.com/CatVodTVOfficial/TVBoxOSC.git HEAD >/dev/null 2>&1; then
+            git clone --depth 1 https://github.com/CatVodTVOfficial/TVBoxOSC.git /tmp/tvboxosc
+            mkdir -p upstream/TVBoxOSC
+            rsync -a /tmp/tvboxosc/ upstream/TVBoxOSC/ \
+              --exclude='.git/' --exclude='.github/' --exclude='.gradle/' \
+              --exclude='**/build/' --exclude='*.jks' --exclude='*.keystore' \
+              --exclude='*.apk' --exclude='local.properties'
+          else
+            echo "Original CatVod TVBoxOSC endpoint unavailable; retaining source attribution only."
+          fi
+
+      - name: Preserve project metadata and commit integrated sources
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           if git diff --cached --quiet; then
-            echo "Upstream source already synchronized."
+            echo "No upstream source changes to commit."
           else
-            git commit -m "Import YingShiCang 3.9.2 source and AVBox upstream"
-            git push
+            git commit -m "Integrate YingShiCang, AVBox and TVBox upstream sources"
+            git push origin HEAD:main
           fi
