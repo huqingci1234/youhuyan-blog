@@ -95,3 +95,4 @@ jobs:
             git commit -m "Integrate YingShiCang, AVBox and TVBox upstream sources"
             git push origin HEAD:main
           fi
+# Re-trigger after repository Actions permissions were saved.
