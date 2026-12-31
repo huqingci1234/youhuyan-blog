@@ -5,6 +5,7 @@ on:
       - '.github/workflows/manual-android-build.yml'
       - 'app/src/main/res/drawable/ysc_icon.xml'
       - 'scripts/prepare_media.py'
+      - 'scripts/media3/sources.lock.json'
   workflow_dispatch:
     inputs:
       build_type:
