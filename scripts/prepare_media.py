@@ -32,7 +32,7 @@ def verify(destination):
         path = destination / relative
         actual = hashlib.sha256(path.read_text(encoding='utf-8').encode()).hexdigest()
         if actual != expected:
-            raise ValueError('Source overlay differs: ' + relative)
+            raise ValueError('Source overlay differs: ' + relative + ' expected=' + expected + ' actual=' + actual)
 
 
 def prepare(destination, archive=None):
