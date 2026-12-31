@@ -29,7 +29,7 @@
     "uavs3d": {
       "repository": "https://github.com/uavs3/uavs3d.git",
       "commit": "0e20d2c291853f196c68922a264bcd8471d75b68",
-      "patchSha256": "c8eff9f1edbdeb5dca739a76c9f20f566ee479b9d0fdb76c2be8fabc5fadcd20"
+      "patchSha256": "af5bee069811e9ba08837021d72b5123b1315dc34817be132f1363165d752bd8"
     },
     "dav1d": {
       "repository": "https://github.com/videolan/dav1d",
