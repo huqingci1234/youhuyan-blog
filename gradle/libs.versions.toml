@@ -1,5 +1,5 @@
 [versions]
-# Pinned Android build toolchain for TV, mobile and tablet variants; SDK runner retry.
+# Pinned Android build toolchain for TV, mobile and tablet variants; SDK setup retry.
 agp = "9.5.3"
 python = "17.2.0"
 minSdk = "24"
