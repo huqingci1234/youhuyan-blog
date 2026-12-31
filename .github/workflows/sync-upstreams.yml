@@ -33,24 +33,15 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
+          import re
           p = Path("app/build.gradle")
-          s = p.read_text()
-          needle = '''        mobile {
-                      dimension "device"
-                  }
-              }'''
-          replacement = '''        mobile {
-                      dimension "device"
-                  }
-                  tablet {
-                      dimension "device"
-                  }
-              }'''
-          if '        tablet {' not in s:
-              if needle not in s:
-                  raise SystemExit("Could not safely locate device flavors block")
-              s = s.replace(needle, replacement, 1)
-              p.write_text(s)
+          source = p.read_text()
+          if not re.search(r'(?m)^        tablet \\{', source):
+              pattern = r'(?m)(^        mobile \\{\\n            dimension "device"\\n        \\})'
+              source, count = re.subn(pattern, r'\\1\\n        tablet {\\n            dimension "device"\\n        }', source, count=1)
+              if count != 1:
+                  raise SystemExit("Unable to add tablet flavor safely")
+              p.write_text(source)
           PY
       - name: Keep AVBox upstream in the same repository
         run: |
