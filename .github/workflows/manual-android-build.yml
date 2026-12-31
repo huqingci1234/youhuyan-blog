@@ -18,16 +18,19 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK platform
+        run: sdkmanager "platforms;android-37"
+      - name: Build Media3 dependencies
+        run: python3 scripts/build_media3.py
       - name: Build TV, phone and tablet APKs
         run: |
+          chmod +x ./gradlew
           if [ "${{ inputs.build_type }}" = "release" ]; then
-            gradle assembleTvRelease assembleMobileRelease assembleTabletRelease
+            ./gradlew assembleLeanbackRelease assembleMobileRelease assembleTabletRelease
           else
-            gradle assembleTvDebug assembleMobileDebug assembleTabletDebug
+            ./gradlew assembleLeanbackDebug assembleMobileDebug assembleTabletDebug
           fi
       - uses: actions/upload-artifact@v4
         with:
