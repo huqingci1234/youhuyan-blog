@@ -33,7 +33,7 @@ index 90e6de2..4bbefd9 100755
  android_cmake_install "$av3a_build"
  
 diff --git a/buildscripts/include/cmake-android.sh b/buildscripts/include/cmake-android.sh
-index a14b6e9..4e0ace8 100755
+index a14b6e9..4e0ace8 100644
 --- a/buildscripts/include/cmake-android.sh
 +++ b/buildscripts/include/cmake-android.sh
 @@ -24,21 +24,22 @@ android_cmake_setup () {
