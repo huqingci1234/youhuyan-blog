@@ -44,4 +44,4 @@ TVBoxOSC：https://github.com/CatVodTVOfficial/TVBoxOSC 。仅在实际采用其
 
 ## 构建状态
 
-已将 YingShiCang 3.9.2 主应用工程纳入本仓库，包含 TV 播放与配置界面、Media3 / MPV / FFmpeg 原生构建、手机版触屏界面、三端独立构建变体及赞赏码原图。AVBox、TVBoxOS 和 TVBoxOSC 参考源码按目录保留。三端 APK 仍须通过正式签名构建、设备版本更新清单校验和 GitHub Release 验证后，才视为正式可用版本。
+已将 YingShiCang 3.9.2 主应用工程纳入本仓库，包含 TV 播放与配置界面、Media3 / MPV / FFmpeg 原生构建、手机版触屏界面、三端独立构建变体及赞赏码原图。AVBox 和 TVBoxOS 参考源码按目录保留；其他上游来源按实际集成情况保留许可与归属说明。三端 APK 仍须通过正式签名构建、设备版本更新清单校验和 GitHub Release 验证后，才视为正式可用版本。
