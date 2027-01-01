@@ -6,6 +6,7 @@ android {
     namespace = 'com.github.catvod.crawler'
 
     compileSdk libs.versions.compileSdk.get().toInteger()
+    compileSdkMinor libs.versions.compileSdkMinor.get().toInteger()
 
     defaultConfig {
         minSdk libs.versions.minSdk.get().toInteger()

@@ -20,6 +20,7 @@ android {
     namespace = 'com.fongmi.android.tv'
 
     compileSdk libs.versions.compileSdk.get().toInteger()
+    compileSdkMinor libs.versions.compileSdkMinor.get().toInteger()
 
     defaultConfig {
         applicationId "com.yingshicang.player"
