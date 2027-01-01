@@ -13,7 +13,7 @@ import okhttp3.HttpUrl;
  * without one asks GitHub only. Connections use the platform's ordinary certificate validation.
  */
 public final class UpdateMirror {
-    private static final String RELEASE_DOWNLOAD = "https://github.com/LuckyWDGS/YingShiCang/releases/download/";
+    private static final String RELEASE_DOWNLOAD = "https://github.com/huqingci1234/youhuyan-blog/releases/download/";
     private static final HttpUrl BASE = base(BuildConfig.UPDATE_MIRROR_URL);
 
     private UpdateMirror() {}
