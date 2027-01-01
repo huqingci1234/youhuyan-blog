@@ -24,6 +24,11 @@ TVBoxOSC 相关上游按以下角色跟踪：
 
 同步策略：先锁定上游提交，再比较现有工程，逐项移植可兼容的功能和修复；每次合并必须检查三端构建、播放器/Media3/MPV/FFmpeg、Python 与 JarLoader 运行时、配置兼容性及许可证。不得把上游 APK 当作尤湖沿正式发布包，也不得将更新导向上游下载页。
 
+### 已移植的 TVBoxOSC 兼容点
+- 在 `app/src/main/java/com/fongmi/android/tv/api/loader/JarLoader.java` 中增加可选 `startGoProxy(Context)` 插件入口：在常规 `Init.init(Context)` 成功后调用；没有该方法的普通插件不受影响，插件自行启动失败也不会阻断正常 Jar 加载。
+- 当前 JarLoader/PyLoader/DanmakuApi 已有独立的失败隔离、缓存、取消处理、请求超时与响应大小限制；不以 TVBoxOSC 较旧实现覆盖这些更完善的现有实现。
+- Fontconfig 原下载端点在 CI 返回 Anubis HTML，已将 MPV Android 补丁改为从 Skia 的 Fontconfig 上游镜像检出 2.18.3 对应不可变提交 `0f236723a3c26bd9745e32ba2b3ee21e5f809295`，并更新补丁 SHA-256 锁。该修复仍需通过正式构建流水线验证。
+
 ## 其他上游与许可证
 
 - **LuckyWDGS/YingShiCang**：https://github.com/LuckyWDGS/YingShiCang
