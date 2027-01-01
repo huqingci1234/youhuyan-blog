@@ -245,7 +245,7 @@ def git(*arguments):
 def published(version, run=subprocess.run):
     """True, False, or None when GitHub could not be asked (gh missing, signed out, no network)."""
     try:
-        result = run(["gh", "release", "view", f"v{version}", "--repo", "LuckyWDGS/YingShiCang", "--json", "tagName"],
+        result = run(["gh", "release", "view", f"v{version}", "--repo", "huqingci1234/youhuyan-blog", "--json", "tagName"],
                      capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
     except (OSError, subprocess.TimeoutExpired):
         return None
@@ -362,7 +362,7 @@ def publish(arguments):
     if not arguments.yes and input(f"发布后不能撤回同名版本。输入版本号 {version} 确认：").strip() != version:
         raise ReleaseError("没有确认，未发布")
     files = [str(directory / name) for name in [*release_names(version).values(), "release-manifest.json"]]
-    if subprocess.run(["gh", "release", "create", f"v{version}", "--repo", "LuckyWDGS/YingShiCang", "--verify-tag",
+    if subprocess.run(["gh", "release", "create", f"v{version}", "--repo", "huqingci1234/youhuyan-blog", "--verify-tag",
                        "--title", f"影视仓 {version}", "--notes-file", str(notes), "--latest", *files], cwd=ROOT).returncode:
         raise ReleaseError("gh release create 失败，见上面的输出；到 GitHub 上看这个版本停在哪一步")
     say(f"v{version} 已发布，开始同步更新镜像 …")
