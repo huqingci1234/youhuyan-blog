@@ -3,9 +3,16 @@ on:
   push:
     paths:
       - '.github/workflows/manual-android-build.yml'
-      - 'app/src/main/res/drawable/ysc_icon.xml'
+      - 'app/build.gradle'
+      - 'app/src/main/java/com/fongmi/android/tv/Updater.java'
+      - 'app/src/main/java/com/fongmi/android/tv/maintenance/**'
+      - 'app/src/mobile/**'
+      - 'app/src/test/java/com/fongmi/android/tv/maintenance/**'
+      - 'scripts/github_release_manifest.py'
       - 'scripts/prepare_media.py'
       - 'scripts/media3/sources.lock.json'
+      - 'scripts/native/**'
+      - 'gradle/libs.versions.toml'
   workflow_dispatch:
     inputs:
       build_type:
@@ -15,7 +22,10 @@ on:
         options: [debug, release]
         default: release
 permissions:
-  contents: read
+  contents: write
+concurrency:
+  group: yingshicang-android-release
+  cancel-in-progress: false
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -29,6 +39,31 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.10'
+      - name: Prepare release signing keystore
+        id: signing
+        if: ${{ github.event_name == 'push' || inputs.build_type == 'release' }}
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          : "${ANDROID_KEYSTORE_BASE64:?Missing repository secret ANDROID_KEYSTORE_BASE64}"
+          : "${ANDROID_STORE_PASSWORD:?Missing repository secret ANDROID_STORE_PASSWORD}"
+          : "${ANDROID_KEY_PASSWORD:?Missing repository secret ANDROID_KEY_PASSWORD}"
+          ANDROID_KEY_ALIAS="${ANDROID_KEY_ALIAS:-youhuyan-release}"
+          KEYSTORE="$RUNNER_TEMP/yingshicang-release.jks"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
+          chmod 600 "$KEYSTORE"
+          KEY_INFO="$(keytool -list -v -keystore "$KEYSTORE" -alias "$ANDROID_KEY_ALIAS" -storepass "$ANDROID_STORE_PASSWORD" 2>/dev/null)"
+          CERT_SHA256="$(printf '%s\n' "$KEY_INFO" | sed -nE 's/^[[:space:]]*SHA256: ([0-9A-Fa-f:]+)$/\1/p' | head -n1 | tr -d ':' | tr '[:upper:]' '[:lower:]')"
+          if [[ ! "$CERT_SHA256" =~ ^[0-9a-f]{64}$ ]]; then
+            echo "Could not read the release certificate SHA-256 fingerprint." >&2
+            exit 1
+          fi
+          echo "alias=$ANDROID_KEY_ALIAS" >> "$GITHUB_OUTPUT"
+          echo "fingerprint=$CERT_SHA256" >> "$GITHUB_OUTPUT"
       - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
         with:
           packages: platform-tools
@@ -64,16 +99,98 @@ jobs:
             --backup "$RUNNER_TEMP/media3-native-backup"
       - name: Build Media3 dependencies
         run: python3 scripts/build_media3.py
-      - name: Build TV, phone and tablet APKs
+      - name: Run TV, phone and tablet unit tests
         run: |
           chmod +x ./gradlew
-          if [ "${{ inputs.build_type }}" = "release" ]; then
-            ./gradlew assembleLeanbackRelease assembleMobileRelease assembleTabletRelease
+          ./gradlew :app:testLeanbackDebugUnitTest :app:testMobileDebugUnitTest :app:testTabletDebugUnitTest --console=plain
+      - name: Build TV, phone and tablet APKs
+        env:
+          YSC_KEYSTORE: ${{ runner.temp }}/yingshicang-release.jks
+          YSC_KEY_ALIAS: ${{ steps.signing.outputs.alias }}
+          YSC_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          YSC_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          YSC_RELEASE_CERTIFICATE_SHA256: ${{ steps.signing.outputs.fingerprint }}
+        run: |
+          chmod +x ./gradlew
+          if [ "$GITHUB_EVENT_NAME" = "push" ] || [ "${{ inputs.build_type }}" = "release" ]; then
+            ./gradlew assembleLeanbackRelease assembleMobileRelease assembleTabletRelease --console=plain
           else
-            ./gradlew assembleLeanbackDebug assembleMobileDebug assembleTabletDebug
+            ./gradlew assembleLeanbackDebug assembleMobileDebug assembleTabletDebug --console=plain
           fi
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - name: Prepare and verify three-flavor release assets
+        id: release_assets
+        if: ${{ github.event_name == 'push' || inputs.build_type == 'release' }}
+        env:
+          YSC_RELEASE_CERTIFICATE_SHA256: ${{ steps.signing.outputs.fingerprint }}
+        run: |
+          set -euo pipefail
+          VERSION="$(python3 - <<'PY'
+          import re
+          from pathlib import Path
+          source = Path("app/build.gradle").read_text(encoding="utf-8")
+          match = re.search(r"versionName providers\\.gradleProperty\\('appVersionName'\\)\\.getOrElse\\('([^']+)'\\)", source)
+          if not match:
+              raise SystemExit("Could not determine versionName from app/build.gradle")
+          print(match.group(1))
+          PY
+          )"
+          if [[ ! "$VERSION" =~ ^[0-9]+\\.[0-9]+\\.[0-9]+$ ]]; then
+            echo "Release version must be a stable x.y.z version: $VERSION" >&2
+            exit 1
+          fi
+          OUT="Release/$VERSION"
+          mkdir -p "$OUT"
+          for FLAVOR in leanback mobile tablet; do
+            case "$FLAVOR" in
+              leanback) LABEL=tv; MANIFEST=release-manifest.json ;;
+              mobile) LABEL=mobile; MANIFEST=release-manifest-mobile.json ;;
+              tablet) LABEL=tablet; MANIFEST=release-manifest-tablet.json ;;
+            esac
+            ARM64="$OUT/YingShiCang-$VERSION-$LABEL-arm64-v8a.apk"
+            ARMV7="$OUT/YingShiCang-$VERSION-$LABEL-armeabi-v7a.apk"
+            cp "app/build/outputs/apk/$FLAVOR/release/$FLAVOR-arm64_v8a.apk" "$ARM64"
+            cp "app/build/outputs/apk/$FLAVOR/release/$FLAVOR-armeabi_v7a.apk" "$ARMV7"
+            python3 scripts/github_release_manifest.py \
+              --flavor "$FLAVOR" --arm64 "$ARM64" --armv7 "$ARMV7" --output "$OUT/$MANIFEST"
+          done
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Prepared six signed APKs and three flavor manifests for $VERSION."
+      - name: Upload signed release build artifacts
+        if: ${{ success() && (github.event_name == 'push' || inputs.build_type == 'release') }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: youhuyan-yingshicang-apks
+          path: |
+            app/build/outputs/apk/**/*.apk
+            Release/${{ steps.release_assets.outputs.version }}/**
+          if-no-files-found: error
+      - name: Upload debug build artifacts
+        if: ${{ success() && github.event_name == 'workflow_dispatch' && inputs.build_type == 'debug' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: youhuyan-yingshicang-debug-apks
           path: app/build/outputs/apk/**/*.apk
           if-no-files-found: error
+      - name: Publish verified GitHub Release
+        if: ${{ success() && (github.event_name == 'push' || inputs.build_type == 'release') }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          VERSION="${{ steps.release_assets.outputs.version }}"
+          TAG="v$VERSION"
+          OUT="Release/$VERSION"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $TAG already exists. Do not overwrite a published version; increment versionName and versionCode." >&2
+            exit 1
+          fi
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" \
+            --title "影视仓 $VERSION" --generate-notes --latest \
+            "$OUT"/*.apk "$OUT"/release-manifest*.json
+          ASSET_COUNT="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets | length')"
+          STATE="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease --jq 'if .isDraft == false and .isPrerelease == false then "published" else "not-published" end')"
+          if [ "$ASSET_COUNT" -ne 9 ] || [ "$STATE" != "published" ]; then
+            echo "Release verification failed: state=$STATE assets=$ASSET_COUNT (expected 9)." >&2
+            exit 1
+          fi
+          echo "Published and verified $TAG with six APKs and three update manifests."
