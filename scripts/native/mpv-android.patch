@@ -81,7 +81,7 @@ index a14b6e9..4e0ace8 100755
 diff --git a/buildscripts/include/download-deps.sh b/buildscripts/include/download-deps.sh
 --- a/buildscripts/include/download-deps.sh
 +++ b/buildscripts/include/download-deps.sh
-@@ -115,6 +115,6 @@
+@@ -115,6 +115,7 @@
  # fontconfig
  if [ ! -d fontconfig ]; then
 -	mkdir fontconfig
