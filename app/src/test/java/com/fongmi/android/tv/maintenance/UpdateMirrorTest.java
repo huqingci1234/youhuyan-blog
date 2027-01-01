@@ -28,6 +28,10 @@ public class UpdateMirrorTest {
                 UpdateMirror.assetUrl(base, RELEASE + "v3.6.11/YingShiCang-3.6.11-tv-arm64-v8a.apk"));
         assertEquals("https://updates.example/download/v3.6.11/release-manifest.json",
                 UpdateMirror.assetUrl(base, RELEASE + "v3.6.11/release-manifest.json"));
+        assertEquals("https://updates.example/download/v3.6.11/release-manifest-mobile.json",
+                UpdateMirror.assetUrl(base, RELEASE + "v3.6.11/release-manifest-mobile.json"));
+        assertEquals("https://updates.example/download/v3.6.11/release-manifest-tablet.json",
+                UpdateMirror.assetUrl(base, RELEASE + "v3.6.11/release-manifest-tablet.json"));
         for (String url : new String[]{null, "https://evil.example/v1.9.0/a.apk", RELEASE + "v1.9.0/../x.apk",
                 RELEASE + "latest/a.apk", RELEASE + "v1.9.0/sub/a.apk", RELEASE + "v1.9.0/a.apk?x=1",
                 "https://github.com/Other/Repo/releases/download/v1.9.0/a.apk"})
