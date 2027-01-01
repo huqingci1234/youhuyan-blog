@@ -37,6 +37,7 @@ index a14b6e9..4e0ace8 100755
 --- a/buildscripts/include/cmake-android.sh
 +++ b/buildscripts/include/cmake-android.sh
 @@ -24,21 +24,22 @@ android_cmake_setup () {
+ android_cmake_setup () {
 -	local source_dir=$1
 -	local build_dir=$2
 -	shift 2
