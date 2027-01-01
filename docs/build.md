@@ -69,7 +69,7 @@ python scripts/release.py publish    # 把 Release/<版本>/ 发布到 GitHub，
 
 **安装包里的原生库是压缩存放的**（2026-12-05 起，`app/build.gradle` 的 `useLegacyPackaging`）。3.6.11 的 arm64 包 99 MB 里有 74.6 MB 是未压缩的原生库（MPV、FFmpeg、Python、迅雷等），压缩后约 33 MB，下载量大约减半；代价是系统安装时要把它们解压出来，装好后比原来多占约 30 MB 存储，安装也稍慢。3.6.12 是第一个这样打的包：arm64 52.1 MB、armv7 49.4 MB（3.6.11 是 99.0 MB 和 83.1 MB）；在雷电上覆盖升级 3.6.11 和全新安装都正常，原生库解压出 21 个文件共 71 MB，安装目录 134 MB（同一设备上 3.6.11 是 179 MB，并没有像估算的那样变大，原因没有查）。**存储紧张的盒子和真电视还没有试过。**要对比旧方式，构建时加 `-PstoredNativeLibs`。
 
-应用从 [GitHub 最新正式 Release](https://github.com/LuckyWDGS/YingShiCang/releases/latest) 检查更新，使用 Release 正文作为更新说明。构建带有更新镜像地址时（3.6.11 起），检查、取清单和下载安装包每一步都先问镜像，失败再问 GitHub 官方主机；没有镜像地址的构建只连 GitHub，3.6.2–3.6.10 也只连 GitHub。镜像里放的是 GitHub 自己的版本信息和附件（见[更新镜像](../service/update_mirror/README.md)），所以版本、清单和安装包仍按 GitHub 声明的大小和 SHA-256 校验，安装前核对签名。
+应用从 [GitHub 最新正式 Release](https://github.com/huqingci1234/youhuyan-blog/releases/latest) 检查更新，使用 Release 正文作为更新说明。构建带有更新镜像地址时（3.6.11 起），检查、取清单和下载安装包每一步都先问镜像，失败再问 GitHub 官方主机；没有镜像地址的构建只连 GitHub，3.6.2–3.6.10 也只连 GitHub。镜像里放的是 GitHub 自己的版本信息和附件（见[更新镜像](../service/update_mirror/README.md)），所以版本、清单和安装包仍按 GitHub 声明的大小和 SHA-256 校验，安装前核对签名。
 
 镜像地址取自未跟踪的 `r2-mirror.properties` 里的 `r2.publicUrl`（模板 `r2-mirror.example.properties`），或构建时加 `-PupdateMirrorUrl=...`（优先）；同一文件里的密钥只给同步脚本用，不会进入 App。**正式构建前确认主目录有这个文件**，否则打出的包只连 GitHub。自定义更新清单已从 App 移除，`local.properties` 里的 `ysc.updateMirror*`（已停用的旧 VPS 镜像）不再被构建读取。
 
@@ -104,7 +104,7 @@ GitHub 发版流程：
 
 所有附件名（包括额外说明文件）只能使用 ASCII 字母、数字、点、下划线、连字符，首字符必须是字母或数字，总长不超过200，且不能含 `..`。附件必须非空、上传完成，单文件不超过300MB；例如可用 `INSTALL.txt`，不要使用中文附件名。
 
-提交代码或 `git push` 本身不会发布 APK。仓库没有自动发布流程；需要按上述流程在 [GitHub Releases](https://github.com/LuckyWDGS/YingShiCang/releases) 发布，也可以用 GitHub CLI：`gh release create v3.7.4 --verify-tag --title "影视仓 3.7.4" --notes-file Release/3.7.4/RELEASE_NOTES.md --latest` 后面加两个 APK 和 `release-manifest.json`。此聚合生成器面向 TV `leanback`，不能用作手机版更新清单。
+提交代码或 `git push` 本身不会发布 APK。仓库没有自动发布流程；需要按上述流程在 [GitHub Releases](https://github.com/huqingci1234/youhuyan-blog/releases) 发布，也可以用 GitHub CLI：`gh release create v3.7.4 --verify-tag --title "影视仓 3.7.4" --notes-file Release/3.7.4/RELEASE_NOTES.md --latest` 后面加两个 APK 和 `release-manifest.json`。此聚合生成器面向 TV `leanback`，不能用作手机版更新清单。
 
 应用内更新从 1.0.7 起提供（更早的版本需手动安装一次新版）。设备按支持的 ABI 顺序选择附件；发现更高 `versionCode` 才提示更新。用户确认后显示下载进度，核验 APK 的版本、包名、大小、SHA-256、系统要求及当前签名，再由 Android 系统确认安装。Android 8 及以上首次更新可能需要允许此应用安装未知来源，返回应用后继续。
 
