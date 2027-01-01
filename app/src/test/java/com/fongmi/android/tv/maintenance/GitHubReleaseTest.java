@@ -108,6 +108,7 @@ public class GitHubReleaseTest {
                 json.getBytes(StandardCharsets.UTF_8).length, null));
         GitHubRelease release = GitHubRelease.parse(releaseJson.toString());
         assertEquals(ROOT + "download/v1.0.3/release-manifest-mobile.json", release.manifestUrl("mobile"));
+        assertEquals("mobile", release.select(json, APP, "mobile", 30, new String[]{"arm64-v8a"}).flavor);
         assertThrows(IOException.class, () -> release.manifestUrl("tablet"));
         assertEquals(ROOT + "download/v1.0.3/release-manifest.json", release.manifestUrl("leanback"));
     }
