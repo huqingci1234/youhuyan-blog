@@ -5,7 +5,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class UpdateMirrorTest {
-    private static final String RELEASE = "https://github.com/LuckyWDGS/YingShiCang/releases/download/";
+    private static final String RELEASE = "https://github.com/huqingci1234/youhuyan-blog/releases/download/";
 
     @Test public void acceptsHttpsDirectoriesWithOrWithoutTheClosingSlash() {
         assertEquals("https://updates.example/", UpdateMirror.base("https://updates.example").toString());
