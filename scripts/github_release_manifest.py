@@ -123,7 +123,7 @@ def main():
                         help="Device flavor represented by this manifest")
     parser.add_argument("--arm64", type=Path, required=True, help="Signed arm64-v8a APK")
     parser.add_argument("--armv7", type=Path, required=True, help="Signed armeabi-v7a APK")
-    parser.add_argument("--output", type=Path, required=True, help="Destination named release-manifest.json")
+    parser.add_argument("--output", type=Path, required=True, help="Destination named for the selected device flavor")
     parser.add_argument("--sdk", type=Path, help="Android SDK root; defaults to ANDROID_HOME/ANDROID_SDK_ROOT")
     parser.add_argument("--aapt", type=Path, help="Explicit aapt executable (optional)")
     parser.add_argument("--apksigner-jar", type=Path, help="Explicit SDK lib/apksigner.jar (optional)")
@@ -154,7 +154,7 @@ def main():
             stream.write(json.dumps(value, ensure_ascii=False, indent=2) + "\n")
         require(args.overwrite or not args.output.exists(), "Output appeared during verification; refusing to replace it")
         temporary.replace(args.output)
-        print(f"Verified TV {version} / code {code}, minSdk {minimum}, both ARM ABIs")
+        print(f"Verified {args.flavor} {version} / code {code}, minSdk {minimum}, both ARM ABIs")
         print(args.output.resolve())
         print(f"Upload this manifest and both original APKs to a formal v{version} Release; mark it Latest.")
     except (ValueError, OSError, subprocess.TimeoutExpired, zipfile.BadZipFile) as error:
