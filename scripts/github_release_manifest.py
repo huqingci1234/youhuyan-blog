@@ -67,7 +67,7 @@ def sha256(path):
     return result.hexdigest()
 
 
-def inspect(apk, abi, aapt, signer, java):
+def inspect(apk, abi, aapt, signer, java, flavor):
     require(apk.is_file(), f"APK not found: {apk}")
     require(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,199}", apk.name)
             and ".." not in apk.name and apk.name.endswith(".apk"),
@@ -87,8 +87,9 @@ def inspect(apk, abi, aapt, signer, java):
             f"Use a formal x.y.z versionName, without v or prerelease suffix: {version}")
     require(minimum >= 23, f"Unsupported minSdk in {apk.name}: {minimum}")
     require("application-debuggable" not in badging, f"Debuggable APK cannot be released: {apk.name}")
-    require(re.search(r"^leanback-launchable-activity:", badging, re.MULTILINE),
-            f"APK does not expose the TV launcher: {apk.name}")
+    launcher = "leanback-launchable-activity" if flavor == "leanback" else "launchable-activity"
+    require(re.search(rf"^{launcher}:", badging, re.MULTILINE),
+            f"APK does not expose the {flavor} launcher: {apk.name}")
     require(re.findall(r"'([^']+)'", native[1]) == [abi],
             f"Expected only {abi} in aapt native-code: {apk.name}")
     with zipfile.ZipFile(apk) as archive:
@@ -118,8 +119,10 @@ def inspect(apk, abi, aapt, signer, java):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--arm64", type=Path, required=True, help="Signed TV arm64-v8a APK")
-    parser.add_argument("--armv7", type=Path, required=True, help="Signed TV armeabi-v7a APK")
+    parser.add_argument("--flavor", choices=("leanback", "mobile", "tablet"), default="leanback",
+                        help="Device flavor represented by this manifest")
+    parser.add_argument("--arm64", type=Path, required=True, help="Signed arm64-v8a APK")
+    parser.add_argument("--armv7", type=Path, required=True, help="Signed armeabi-v7a APK")
     parser.add_argument("--output", type=Path, required=True, help="Destination named release-manifest.json")
     parser.add_argument("--sdk", type=Path, help="Android SDK root; defaults to ANDROID_HOME/ANDROID_SDK_ROOT")
     parser.add_argument("--aapt", type=Path, help="Explicit aapt executable (optional)")
@@ -134,12 +137,12 @@ def main():
         require(args.arm64.resolve() != args.armv7.resolve(), "Provide two different APK files")
         require(args.arm64.name != args.armv7.name, "The two Release APK filenames must differ")
         aapt, signer, java = tools(args)
-        packages = [inspect(apk.absolute(), abi, aapt, signer, java)
+        packages = [inspect(apk.absolute(), abi, aapt, signer, java, args.flavor)
                     for apk, abi in zip((args.arm64, args.armv7), ABIS)]
         require(packages[0][0] == packages[1][0], "Both APKs must have the same versionName, versionCode and minSdk")
         version, code, minimum = packages[0][0]
         value = dict(schemaVersion=1, versionName=version, versionCode=code,
-                     applicationId=APPLICATION_ID, flavor="leanback", minSdk=minimum,
+                     applicationId=APPLICATION_ID, flavor=args.flavor, minSdk=minimum,
                      packages=[entry for _, entry in packages],
                      releaseUrl=f"{REPOSITORY}/releases/tag/v{version}", publishedToRemote=False)
         args.output.parent.mkdir(parents=True, exist_ok=True)
