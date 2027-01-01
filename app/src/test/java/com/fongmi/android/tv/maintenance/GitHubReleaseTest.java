@@ -82,7 +82,7 @@ public class GitHubReleaseTest {
         JsonObject manifest = publication();
         String json = manifest.toString();
         GitHubRelease release = GitHubRelease.parse(release(json).toString());
-        assertEquals(ROOT + "download/v1.0.3/release-manifest.json", release.manifestUrl());
+        assertEquals(ROOT + "download/v1.0.3/release-manifest.json", release.manifestUrl("leanback"));
         UpdateManifest arm64 = release.select(json, APP, "leanback", 23, new String[]{"arm64-v8a", "armeabi-v7a"});
         assertEquals(1, arm64.schemaVersion);
         assertEquals(59, arm64.versionCode);
@@ -97,6 +97,19 @@ public class GitHubReleaseTest {
         assertEquals("修复播放问题。\n\n支持遥控器操作。", arm64.notes);
         assertEquals(HASH32, select(manifest, "armeabi-v7a").sha256);
         assertEquals(HASH32, select(manifest, "armeabi-v7a", "arm64-v8a").sha256);
+    }
+
+    @Test public void selectsSeparateManifestForEachDeviceFlavor() throws Exception {
+        JsonObject mobileManifest = publication();
+        mobileManifest.addProperty("flavor", "mobile");
+        String json = mobileManifest.toString();
+        JsonObject releaseJson = release(json);
+        releaseJson.getAsJsonArray("assets").add(asset("release-manifest-mobile.json",
+                json.getBytes(StandardCharsets.UTF_8).length, null));
+        GitHubRelease release = GitHubRelease.parse(releaseJson.toString());
+        assertEquals(ROOT + "download/v1.0.3/release-manifest-mobile.json", release.manifestUrl("mobile"));
+        assertThrows(IOException.class, () -> release.manifestUrl("tablet"));
+        assertEquals(ROOT + "download/v1.0.3/release-manifest.json", release.manifestUrl("leanback"));
     }
 
     @Test public void skipsUnsupportedDeviceAbiBeforeSupportedFallback() throws Exception {
