@@ -109,7 +109,14 @@ public class GitHubReleaseTest {
         GitHubRelease release = GitHubRelease.parse(releaseJson.toString());
         assertEquals(ROOT + "download/v1.0.3/release-manifest-mobile.json", release.manifestUrl("mobile"));
         assertEquals("mobile", release.select(json, APP, "mobile", 30, new String[]{"arm64-v8a"}).flavor);
-        assertThrows(IOException.class, () -> release.manifestUrl("tablet"));
+        JsonObject tabletManifest = publication();
+        tabletManifest.addProperty("flavor", "tablet");
+        String tabletJson = tabletManifest.toString();
+        releaseJson.getAsJsonArray("assets").add(asset("release-manifest-tablet.json",
+                tabletJson.getBytes(StandardCharsets.UTF_8).length, null));
+        release = GitHubRelease.parse(releaseJson.toString());
+        assertEquals(ROOT + "download/v1.0.3/release-manifest-tablet.json", release.manifestUrl("tablet"));
+        assertEquals("tablet", release.select(tabletJson, APP, "tablet", 30, new String[]{"arm64-v8a"}).flavor);
         assertEquals(ROOT + "download/v1.0.3/release-manifest.json", release.manifestUrl("leanback"));
     }
 
