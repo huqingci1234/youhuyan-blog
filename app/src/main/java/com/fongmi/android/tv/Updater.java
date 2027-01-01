@@ -189,14 +189,14 @@ public class Updater implements UpdateListener {
 
     /** The package list from the mirror, else GitHub; select() checks it against GitHub's declared size and SHA-256. */
     private UpdateManifest selectPackage(GitHubRelease current) throws IOException {
-        String copy = UpdateMirror.assetUrl(current.manifestUrl());
+        String copy = UpdateMirror.assetUrl(current.manifestUrl(BuildConfig.FLAVOR));
         if (copy != null) try {
             return select(current, fetch(copy, GitHubRelease.MAX_MANIFEST_BYTES, 1));
         } catch (IOException error) {
             if (canceled) throw error;
             DiagnosticLog.write(App.get(), "update_mirror_failed", "manifest " + NetTrace.reason(error));
         }
-        return select(current, fetch(current.manifestUrl(), GitHubRelease.MAX_MANIFEST_BYTES));
+        return select(current, fetch(current.manifestUrl(BuildConfig.FLAVOR), GitHubRelease.MAX_MANIFEST_BYTES));
     }
 
     private static UpdateManifest select(GitHubRelease current, String json) throws IOException {
