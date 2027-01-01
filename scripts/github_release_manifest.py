@@ -18,7 +18,7 @@ import zipfile
 
 
 APPLICATION_ID = "com.yingshicang.player"
-REPOSITORY = "https://github.com/LuckyWDGS/YingShiCang"
+REPOSITORY = "https://github.com/huqingci1234/youhuyan-blog"
 RELEASE_CERTIFICATE = "38f4139f496189ab3ff953334a7952c3cc30e48aa5c47f65b6b5904db0d2d81a"
 MAX_APK_BYTES = 300_000_000
 ABIS = ("arm64-v8a", "armeabi-v7a")
