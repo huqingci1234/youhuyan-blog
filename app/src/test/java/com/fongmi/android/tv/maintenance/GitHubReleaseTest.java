@@ -13,7 +13,7 @@ import static org.junit.Assert.*;
 
 public class GitHubReleaseTest {
     private static final String APP = "com.yingshicang.player";
-    private static final String ROOT = "https://github.com/LuckyWDGS/YingShiCang/releases/";
+    private static final String ROOT = "https://github.com/huqingci1234/youhuyan-blog/releases/";
     private static final String ARM64 = "YingShiCang-1.0.3-tv-arm64-v8a.apk";
     private static final String ARM32 = "YingShiCang-1.0.3-tv-armeabi-v7a.apk";
     private static final String HASH64 = "a".repeat(64);
@@ -44,7 +44,7 @@ public class GitHubReleaseTest {
 
     private static JsonObject release(String manifest) {
         JsonObject value = new JsonObject();
-        value.addProperty("url", "https://api.github.com/repos/LuckyWDGS/YingShiCang/releases/123");
+        value.addProperty("url", "https://api.github.com/repos/huqingci1234/youhuyan-blog/releases/123");
         value.addProperty("html_url", ROOT + "tag/v1.0.3");
         value.addProperty("tag_name", "v1.0.3");
         value.addProperty("draft", false);
@@ -160,12 +160,12 @@ public class GitHubReleaseTest {
         String json = publication().toString();
         for (String field : new String[]{"url", "html_url"}) {
             JsonObject release = release(json);
-            release.addProperty(field, release.get(field).getAsString().replace("LuckyWDGS", "someone"));
+            release.addProperty(field, release.get(field).getAsString().replace("huqingci1234", "someone"));
             assertThrows(IOException.class, () -> GitHubRelease.parse(release.toString()));
         }
-        for (String url : new String[]{"http://github.com/LuckyWDGS/YingShiCang/releases/download/v1.0.3/" + ARM64,
+        for (String url : new String[]{"http://github.com/huqingci1234/youhuyan-blog/releases/download/v1.0.3/" + ARM64,
                 ROOT + "download/v1.0.2/" + ARM64, ROOT + "download/v1.0.3/" + ARM64 + "?redirect=1",
-                "https://github.com.evil.example/LuckyWDGS/YingShiCang/releases/download/v1.0.3/" + ARM64}) {
+                "https://github.com.evil.example/huqingci1234/youhuyan-blog/releases/download/v1.0.3/" + ARM64}) {
             JsonObject release = release(json);
             release.getAsJsonArray("assets").get(1).getAsJsonObject().addProperty("browser_download_url", url);
             assertThrows(IOException.class, () -> GitHubRelease.parse(release.toString()));
