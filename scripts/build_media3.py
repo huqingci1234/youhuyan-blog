@@ -25,6 +25,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from xml.sax.saxutils import escape
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -142,13 +143,19 @@ def native_manifest(media3):
 
 def native_state(media3):
     """Which native libraries the tree holds. A tree without the import (GitHub's check) says so."""
+    started = time.monotonic()
     kind = native_manifest(media3).get('manifest.kind', '')
-    files = {}
+    paths = []
     for folder in NATIVE_FOLDERS:
         base = media3 / folder
         if base.is_dir():
-            for path in sorted(base.rglob('*.so')):
-                files[path.relative_to(media3).as_posix()] = sha256(path)
+            paths.extend(sorted(base.rglob('*.so')))
+    print(f'Media3 原生库指纹：找到 {len(paths)} 个 .so，开始逐个校验 SHA-256', flush=True)
+    files = {}
+    for index, path in enumerate(paths, 1):
+        files[path.relative_to(media3).as_posix()] = sha256(path)
+        print(f'Media3 原生库指纹：{index}/{len(paths)} 完成（{path.name}，{path.stat().st_size} 字节）', flush=True)
+    print(f'Media3 原生库指纹完成：{len(files)} 个文件，耗时 {time.monotonic() - started:.1f}s', flush=True)
     return {'kind': kind or 'none', 'files': files}
 
 
@@ -189,18 +196,30 @@ def lock_problems(media3, source_lock=None, native_lock=None):
 
 def source_state(media3, lock=None):
     """One hash over the files of the FongMi overlay (sources.lock.json names them) as the tree has them now."""
+    started = time.monotonic()
     lock = json.loads(SOURCE_LOCK.read_text(encoding='utf-8')) if lock is None else lock
+    names = sorted(lock['files'])
+    print(f'Media3 源码指纹：开始校验 {len(names)} 个 overlay 文件', flush=True)
     digest = hashlib.sha256()
-    for relative in sorted(lock['files']):
+    for index, relative in enumerate(names, 1):
         path = media3 / relative
         digest.update(f"{relative}\0{sha256(path) if path.is_file() else ''}\n".encode())
+        if index == 1 or index % 25 == 0 or index == len(names):
+            print(f'Media3 源码指纹：{index}/{len(names)} 完成，耗时 {time.monotonic() - started:.1f}s', flush=True)
     return digest.hexdigest()
 
 
 def fingerprint(media3):
     """What a repository was built from: the source, the packing recipe and the native libraries."""
-    return {'version': release_version(media3), 'sourceSha256': source_state(media3),
-            'recipeSha256': sha256(INIT_SCRIPT), 'modules': MODULES, 'native': native_state(media3)}
+    started = time.monotonic()
+    print('Media3 构建预检：开始计算完整指纹（尚未启动 Gradle）', flush=True)
+    version = release_version(media3)
+    source = source_state(media3)
+    recipe = sha256(INIT_SCRIPT)
+    native = native_state(media3)
+    print(f'Media3 构建预检完成：版本 {version}，总耗时 {time.monotonic() - started:.1f}s', flush=True)
+    return {'version': version, 'sourceSha256': source,
+            'recipeSha256': recipe, 'modules': MODULES, 'native': native}
 
 
 def read_marker(repo):
