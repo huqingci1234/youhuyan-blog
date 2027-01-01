@@ -128,13 +128,13 @@ jobs:
           import re
           from pathlib import Path
           source = Path("app/build.gradle").read_text(encoding="utf-8")
-          match = re.search(r"versionName providers\\.gradleProperty\\('appVersionName'\\)\\.getOrElse\\('([^']+)'\\)", source)
+          match = re.search(r"versionName providers[.]gradleProperty[(]'appVersionName'[)][.]getOrElse[(]'([^']+)'[)]", source)
           if not match:
               raise SystemExit("Could not determine versionName from app/build.gradle")
           print(match.group(1))
           PY
           )"
-          if [[ ! "$VERSION" =~ ^[0-9]+\\.[0-9]+\\.[0-9]+$ ]]; then
+          if [[ ! "$VERSION" =~ ^[0-9]+[.][0-9]+[.][0-9]+$ ]]; then
             echo "Release version must be a stable x.y.z version: $VERSION" >&2
             exit 1
           fi
