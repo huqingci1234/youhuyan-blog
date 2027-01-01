@@ -27,21 +27,18 @@ public final class GitHubRelease {
     private static final long MAX_APK_BYTES = 300_000_000;
     private static final String WEB_ROOT = "https://github.com/huqingci1234/youhuyan-blog/releases/";
     private static final String API_ROOT = "https://api.github.com/repos/huqingci1234/youhuyan-blog/releases/";
-    private static final String MANIFEST = "release-manifest.json";
     private static final String NO_NOTES = "此版本未提供更新说明。";
 
     private final String tag;
     private final String versionName;
     private final String notes;
     private final Map<String, Asset> assets;
-    private final Asset manifest;
 
     private GitHubRelease(String tag, String versionName, String notes, Map<String, Asset> assets) {
         this.tag = tag;
         this.versionName = versionName;
         this.notes = notes;
         this.assets = assets;
-        this.manifest = assets.get(MANIFEST);
     }
 
     public static GitHubRelease parse(String releaseJson) throws IOException {
@@ -80,9 +77,14 @@ public final class GitHubRelease {
                 Asset asset = new Asset(url, size, digest == null ? null : digest.substring(7));
                 if (assets.put(name, asset) != null) throw new IOException("版本包含重名附件，无法安全选择安装包");
             }
-            Asset manifest = assets.get(MANIFEST);
-            if (manifest == null) throw new IOException("正式版本缺少 release-manifest.json 更新清单");
-            if (manifest.size > MAX_MANIFEST_BYTES) throw new IOException("版本清单过大");
+            boolean hasManifest = false;
+            for (Map.Entry<String, Asset> entry : assets.entrySet()) {
+                if (manifestName(entry.getKey())) {
+                    hasManifest = true;
+                    if (entry.getValue().size > MAX_MANIFEST_BYTES) throw new IOException("版本清单过大");
+                }
+            }
+            if (!hasManifest) throw new IOException("正式版本缺少设备版本更新清单");
             String notes = optionalString(release, "body");
             return new GitHubRelease(tag, version, notes == null || notes.trim().isEmpty() ? NO_NOTES : notes, assets);
         } catch (RuntimeException error) {
@@ -98,8 +100,22 @@ public final class GitHubRelease {
         return notes;
     }
 
-    public String manifestUrl() {
+    /** Each device flavor has its own package list; the unsuffixed file remains the legacy TV manifest. */
+    public String manifestUrl(String flavor) throws IOException {
+        if (flavor == null || !flavor.matches("leanback|mobile|tablet"))
+            throw new IOException("未知设备版本，无法选择更新清单");
+        String name = "leanback".equals(flavor) ? "release-manifest.json" : "release-manifest-" + flavor + ".json";
+        Asset manifest = assets.get(name);
+        if (manifest == null && "leanback".equals(flavor)) manifest = assets.get("release-manifest-leanback.json");
+        if (manifest == null) throw new IOException("正式版本缺少 " + flavor + " 设备更新清单");
         return manifest.url;
+    }
+
+    private static boolean manifestName(String name) {
+        return "release-manifest.json".equals(name)
+                || "release-manifest-leanback.json".equals(name)
+                || "release-manifest-mobile.json".equals(name)
+                || "release-manifest-tablet.json".equals(name);
     }
 
     public UpdateManifest select(String manifestJson, String appId, String flavor, int sdk, String[] supportedAbis) throws IOException {
