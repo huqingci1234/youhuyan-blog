@@ -15,6 +15,8 @@
   - j4Uq/TVBoxOSC 用于追踪构建记录与发布版本；
   - CatVodTVOfficial/TVBoxOSC 为已归档的原始来源。
 - 优先复用弹幕、Python/Java 运行时、JarLoader、配置解析、代理、播放流程及稳定性修复；每项功能先做代码差异、依赖、兼容性和许可证审查，再移植到现有应用。
+- 已移植 TVBoxOSC 的可选 `startGoProxy(Context)` 插件入口：在常规 Jar Init 成功后尝试调用；无此方法时保持兼容，启动异常不得阻断普通 Jar 加载。
+- 不得用较旧上游 JarLoader/PyLoader/DanmakuApi 覆盖当前已有更完整的失败隔离、取消、缓存及响应限制实现。
 - TVBoxOS 和 AVBox 含 AGPL-3.0 许可义务；必须保留版权/许可证、修改声明，并按许可证要求提供对应完整源码。不得把未经核实的代码混合后直接发布。
 - AVBox 与其他上游只按实际集成范围保留来源和许可证声明。
 - 不得把上游 APK 当作尤湖沿正式发布包，也不得让应用更新跳转上游 APK。
