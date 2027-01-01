@@ -334,9 +334,10 @@ public class JarLoader {
     }
 
     private void invokeInit(DexClassLoader loader, String pack) {
+        final Class<?> clz;
         final Method method;
         try {
-            Class<?> clz = loader.loadClass("com.github.catvod.spider.Init");
+            clz = loader.loadClass("com.github.catvod.spider.Init");
             method = clz.getMethod("init", Context.class);
         } catch (ClassNotFoundException | NoSuchMethodException optional) {
             return;
