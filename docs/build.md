@@ -75,23 +75,19 @@ python scripts/release.py publish    # 把 Release/<版本>/ 发布到 GitHub，
 
 启动时只在后台检查一次：有新版本时主页快捷按钮一行的末尾（「设置」后面）多出一个只有图标的更新按钮（向下的箭头落进托盘，细线条，底色和焦点框与其他快捷按钮相同），没有新版本时不显示；点它弹出更新窗口并自动开始下载，按返回或「取消」即停止（3.6.7 是「设置」按钮后面的「新版本」标签，3.6.8 起改为独立图标，3.6.10 到 3.7.8 是圆环里一个向上的箭头）。第一次发现该版本时屏幕底部提示一次「发现新版本 X，按主页的「更新」即可更新」。设置页仍直接停在「关于与更新」并聚焦「版本更新」，这一行显示当前版本和带新版本号的标签，点它检查并弹出同一个更新窗口，需要再按「下载并安装」。只有 Release 声明的 `ysc-min-version` 高于本机版本时，启动才直接弹出更新窗口。
 
-以上命令对应当前本地源码 3.7.4 / code130；以后每次发版继续递增 `versionCode` 和 `versionName`，沿用相同正式签名。Gradle 构建不会生成 GitHub 聚合清单；将已签名的两个 TV APK 放进新的发布目录，再运行生成器：
+正式三端发布以 `.github/workflows/manual-android-build.yml` 为准。手动运行时选择 `release`，工作流先准备 Android SDK、Media3 和 MPV / FFmpeg 原生库，再运行 TV、手机、平板三个 flavor 的单元测试和 Release 构建。选择 `debug` 只生成调试 APK，不创建正式 Release。
 
-```powershell
-New-Item -ItemType Directory -Path Release/3.7.4
-Copy-Item -LiteralPath app/build/outputs/apk/leanback/release/leanback-arm64_v8a.apk -Destination Release/3.7.4/YingShiCang-3.7.4-tv-arm64-v8a.apk
-Copy-Item -LiteralPath app/build/outputs/apk/leanback/release/leanback-armeabi_v7a.apk -Destination Release/3.7.4/YingShiCang-3.7.4-tv-armeabi-v7a.apk
-python scripts/github_release_manifest.py --arm64 Release/3.7.4/YingShiCang-3.7.4-tv-arm64-v8a.apk --armv7 Release/3.7.4/YingShiCang-3.7.4-tv-armeabi-v7a.apk --output Release/3.7.4/release-manifest.json
-```
+Release 签名从 GitHub Actions Repository secrets 安全读取：`ANDROID_KEYSTORE_BASE64`、`ANDROID_KEY_ALIAS`、`ANDROID_STORE_PASSWORD`、`ANDROID_KEY_PASSWORD`。默认 alias 为 `youhuyan-release`。工作流只在 runner 临时目录解码 keystore，不把密钥文件或密码写入仓库；正式构建前验证 alias 和证书指纹，APK 生成后再核对 v2 签名及相同证书。
 
-生成器需要 Python 3.10+、Java 和 Android SDK build-tools。默认从 `ANDROID_HOME` / `ANDROID_SDK_ROOT` 选择最新稳定 build-tools，从 `JAVA_HOME` / `PATH` 找 Java；可用 `--sdk` 或 `--aapt`、`--apksigner-jar`、`--java` 显式指定工具。它实际检查包名、两个 TV 架构、正式签名及非 debug、相同版本与最低系统要求，读取真实大小和 SHA-256，只生成本地清单。默认拒绝覆盖已有清单；仅重新生成尚未发布的本地清单时使用 `--overwrite`。APK 在生成清单后不得修改或改名。
+每个 flavor 都生成自己的双 ABI 更新清单，避免手机或平板误读 TV 清单：
 
-GitHub 发版流程：
+- TV：`release-manifest.json`
+- 手机：`release-manifest-mobile.json`
+- 平板：`release-manifest-tablet.json`
 
-1. 新建草稿 Release，标签使用与 APK `versionName` 对应的 `v版本号`，例如 `v3.7.4`，不要添加 alpha 等后缀。Release 正文填写本版更新内容，App 直接使用正文显示更新说明。
-2. 上传上述两个 APK 和 **release-manifest.json**。不能只上传 APK，也不能上传旧单包格式的清单。清单读取附件的实际文件名，不要求固定 APK 名称。
-3. 等全部附件上传完成后，发布为正式版本，并标记 **Latest**。不要勾选预发布。已发布附件保持不变；修复安装包时递增版本重新发版。
-4. 发布后立即把这个版本复制到更新镜像：`python service/update_mirror/r2_sync.py`。它核对每个文件与 GitHub 声明的大小和 SHA-256，再像电视那样从公开地址完整取一遍，最后才更新 `latest.json`；看到「镜像已更新到 vX，公开地址核对通过」才算完成。它说在等 404 过期时不用管，最多几分钟（见[更新镜像](../service/update_mirror/README.md)）。漏掉这一步时，能连上 GitHub 的设备仍会发现新版本（App 会向 GitHub 再确认一次），连不上 GitHub 的设备则一直看不到。
+清单生成器 `scripts/github_release_manifest.py` 使用 `--flavor leanback|mobile|tablet`，逐个检查包名、版本号、最低 Android 版本、启动入口、单一 ABI、Python 运行库、签名证书、文件大小和 SHA-256。每个正式 Release 包含 6 个 APK（3 个 flavor × 2 个 ARM ABI）和 3 个对应清单。App 按自身 `BuildConfig.FLAVOR` 选择清单，再按设备支持的 ABI 选择安装包。
+
+Release 构建通过校验后，工作流会在本仓库 `huqingci1234/youhuyan-blog` 创建 `v版本号` 正式 GitHub Release，并标记 Latest；同时保留名为 `youhuyan-yingshicang-apks` 的 Actions 构建产物。不要把安装包发布到上游仓库。当前工作流以 GitHub Releases 为更新源；未配置有效更新镜像地址时，App 直接使用 GitHub 官方地址。
 
 **普通版本与重要版本**：从 3.6.2 起，普通版本启动时不弹窗，只在主页显示更新提示（3.6.2–3.6.6 是「设置」后的下载图标，3.6.7 是「新版本」标签，3.6.8 起是独立的更新图标按钮），设置里的「版本更新」也显示新版本，用户随时手动更新；3.6.1 及以前的版本仍按旧规则在启动时提示一次（选择「暂不更新」后该版本不再提示）。需要强制更新时，在 Release 正文任意位置加入 GitHub 不显示的隐藏标记：
 
@@ -104,7 +100,7 @@ GitHub 发版流程：
 
 所有附件名（包括额外说明文件）只能使用 ASCII 字母、数字、点、下划线、连字符，首字符必须是字母或数字，总长不超过200，且不能含 `..`。附件必须非空、上传完成，单文件不超过300MB；例如可用 `INSTALL.txt`，不要使用中文附件名。
 
-提交代码或 `git push` 本身不会发布 APK。仓库没有自动发布流程；需要按上述流程在 [GitHub Releases](https://github.com/huqingci1234/youhuyan-blog/releases) 发布，也可以用 GitHub CLI：`gh release create v3.7.4 --verify-tag --title "影视仓 3.7.4" --notes-file Release/3.7.4/RELEASE_NOTES.md --latest` 后面加两个 APK 和 `release-manifest.json`。此聚合生成器面向 TV `leanback`，不能用作手机版更新清单。
+普通的代码提交不会直接发布 APK。只有手动运行工作流并选择 `release` 时，才会在三端构建、签名和清单检查全部成功后发布正式 Release；选择 `debug` 只上传调试构建产物。正式版本发布后，TV、手机和平板都会从自己的 flavor 清单获取对应 APK。
 
 应用内更新从 1.0.7 起提供（更早的版本需手动安装一次新版）。设备按支持的 ABI 顺序选择附件；发现更高 `versionCode` 才提示更新。用户确认后显示下载进度，核验 APK 的版本、包名、大小、SHA-256、系统要求及当前签名，再由 Android 系统确认安装。Android 8 及以上首次更新可能需要允许此应用安装未知来源，返回应用后继续。
 
