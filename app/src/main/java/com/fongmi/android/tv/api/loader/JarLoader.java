@@ -346,11 +346,29 @@ public class JarLoader {
         long trail = com.fongmi.android.tv.diagnostics.CrashTrail.begin(com.fongmi.android.tv.diagnostics.CrashTrail.ENTRY, pack);
         try {
             method.invoke(null, App.get());
+            invokeGoProxy(clz);
         } catch (Throwable e) {
             preserveCancellation(e);
             throw new IllegalStateException("源插件入口初始化失败", e);
         } finally {
             com.fongmi.android.tv.diagnostics.CrashTrail.end(trail);
+        }
+    }
+
+    /**
+     * TVBoxOSC plugin compatibility: some protected JARs expose an optional
+     * startGoProxy(Context) entry point after their normal Init.init call.
+     * Keep it optional so ordinary TVBox/CatVod plugins remain unchanged.
+     */
+    private void invokeGoProxy(Class<?> clz) {
+        try {
+            Method method = clz.getMethod("startGoProxy", android.content.Context.class);
+            method.invoke(null, App.get());
+        } catch (NoSuchMethodException ignored) {
+            // Most plugins do not embed a Go proxy.
+        } catch (Throwable e) {
+            preserveCancellation(e);
+            Log.w("JarLoader", "Optional Go proxy startup failed", e);
         }
     }
 
