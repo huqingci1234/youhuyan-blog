@@ -132,7 +132,8 @@ def main():
     args = parser.parse_args()
     temporary = None
     try:
-        require(args.output.name == "release-manifest.json", "Output must be named release-manifest.json")
+        expected_manifest = "release-manifest.json" if args.flavor == "leanback" else f"release-manifest-{args.flavor}.json"
+        require(args.output.name == expected_manifest, f"Output must be named {expected_manifest}")
         require(args.overwrite or not args.output.exists(), "Output exists; use a new directory or --overwrite")
         require(args.arm64.resolve() != args.armv7.resolve(), "Provide two different APK files")
         require(args.arm64.name != args.armv7.name, "The two Release APK filenames must differ")
