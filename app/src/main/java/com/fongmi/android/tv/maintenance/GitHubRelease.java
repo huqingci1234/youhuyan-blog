@@ -120,6 +120,10 @@ public final class GitHubRelease {
 
     public UpdateManifest select(String manifestJson, String appId, String flavor, int sdk, String[] supportedAbis) throws IOException {
         try {
+            String manifestFile = "leanback".equals(flavor) ? "release-manifest.json" : "release-manifest-" + flavor + ".json";
+            Asset manifest = assets.get(manifestFile);
+            if (manifest == null && "leanback".equals(flavor)) manifest = assets.get("release-manifest-leanback.json");
+            if (manifest == null) throw new IOException("正式版本缺少 " + flavor + " 设备更新清单");
             byte[] bytes = boundedBytes(manifestJson, MAX_MANIFEST_BYTES, "版本清单");
             if (bytes.length != manifest.size || manifest.sha256 != null && !manifest.sha256.equalsIgnoreCase(sha256(bytes)))
                 throw new IOException("版本清单大小或 SHA-256 与 GitHub 附件不符");
