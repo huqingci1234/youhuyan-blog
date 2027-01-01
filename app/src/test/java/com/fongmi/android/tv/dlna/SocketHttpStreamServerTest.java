@@ -215,9 +215,13 @@ public class SocketHttpStreamServerTest {
         Field socket = SocketHttpStreamServer.class.getDeclaredField("serverSocket");
         socket.setAccessible(true);
         ((ServerSocket) socket.get(server)).close();
-        assertEquals("", send("GET / HTTP/1.1\r\n\r\n"));
-        String reply;
-        while ((reply = send("GET / HTTP/1.1\r\n\r\n")).isEmpty()) Thread.sleep(50);
+        // Closing the listening socket and the accept loop observing it are concurrent.
+        // The first probe may therefore land either just before or just after the rebind.
+        String reply = send("GET / HTTP/1.1\r\n\r\n");
+        while (reply.isEmpty()) {
+            Thread.sleep(50);
+            reply = send("GET / HTTP/1.1\r\n\r\n");
+        }
         assertTrue(reply, reply.startsWith(OK));
         assertEquals(port, server.getPort());
         server.stop();
