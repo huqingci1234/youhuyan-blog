@@ -2,19 +2,38 @@
 
 本仓库是尤湖沿影视仓唯一开发仓库，固定在 `main` 分支，统一维护 TV 电视版、Android 手机版和平板版。三个版本属于同一个 APP 产品，共用核心代码与品牌资源，分别适配设备界面并独立构建 APK。
 
-## 双上游融合
+## 当前应用基线与上游整合策略
 
-本项目以两个公开上游作为技术来源，经过代码审查、兼容性调整和功能融合后形成尤湖沿自己的实现，不将任一上游简单覆盖另一方：
+当前可运行的应用工程仍以 **LuckyWDGS/YingShiCang 3.9.2** 为主应用基线；后续功能开发优先从 TVBoxOSC 代码谱系复用成熟实现，不整仓覆盖当前工程，避免破坏尤湖沿已有品牌、三端适配、签名和发布链路。
+
+TVBoxOSC 相关上游按以下角色跟踪：
+
+- **q215613905/TVBoxOS**：https://github.com/q215613905/TVBoxOS
+  - TVBoxOSC 开发版的重要核心源码来源；当前核对的上游提交为 `89ec1b7504426b3ff5e9d0996c3bbf50c9d2eff0`。
+  - 优先评估弹幕、Python/Java 爬虫运行时、JarLoader、配置解析、代理、播放流程和兼容性修复。
+  - 仓库许可证为 AGPL-3.0；实际采用代码时必须保留版权、许可证和对应源代码。
+- **takagen99/Box**：https://github.com/takagen99/Box
+  - TVBoxOSC 构建记录明确列出的另一项上游来源；当前核对提交为 `258a5fef61578869ae905ca230bdde9e99fc19a8`。
+  - 按具体文件和功能评估复用，不整仓覆盖。
+  - 仓库包含 AGPL-3.0 许可证；集成前逐项核对文件来源及版权声明。
+- **j4Uq/TVBoxOSC**：https://github.com/j4Uq/TVBoxOSC
+  - 用于追踪 TVBoxOSC 的构建记录、发布版本和上游引用关系，不把它误认为所有代码的唯一原始仓库。
+  - 其 README 明确列出 q215613905/TVBoxOS 与 takagen99/Box 两个来源。
+- **CatVodTVOfficial/TVBoxOSC**：https://github.com/CatVodTVOfficial/TVBoxOSC
+  - 原始 TVBoxOSC 项目，仓库目前已归档；保留来源记录，按需参考。
+
+同步策略：先锁定上游提交，再比较现有工程，逐项移植可兼容的功能和修复；每次合并必须检查三端构建、播放器/Media3/MPV/FFmpeg、Python 与 JarLoader 运行时、配置兼容性及许可证。不得把上游 APK 当作尤湖沿正式发布包，也不得将更新导向上游下载页。
+
+## 其他上游与许可证
 
 - **LuckyWDGS/YingShiCang**：https://github.com/LuckyWDGS/YingShiCang
-  - 当前评估基线：3.9.2
-  - 重点参考原生 Android TV / Leanback、遥控器操作、播放和 TVBox 配置兼容能力。
+  - 当前主应用工程基线：3.9.2。
   - 原始许可证：GPL-3.0（见 `LICENSE.md`）。
 - **XiaochangXu/AVBox**：https://github.com/XiaochangXu/AVBox
-  - 重点评估其 Compose / Material 3 界面、共享模块、源管理及可复用功能。
+  - 评估其 Compose / Material 3 界面、共享模块、源管理及可复用功能。
   - 上游声明许可证：AGPL-3.0（见 `LICENSE-AVBOX.md`）。
 
-两个上游的代码、依赖和衍生部分须逐项核对许可证及版权声明。此处保留各上游许可证文本不代表已经完成最终组合发行许可审查；发布前必须完成许可证兼容性审查并提供对应源代码及声明。
+各上游代码、依赖和衍生部分须逐项核对许可证及版权声明。TVBoxOS 与 AVBox 的 AGPL-3.0 许可义务必须纳入最终组合工程的发布审查；不得只保留许可证文件而遗漏对应源代码、修改声明或来源归属。
 
 ## 三个设备版本
 
@@ -38,10 +57,6 @@ APP 设置中提供独立的「赞赏支持」入口，展示主网站原有的�
 
 原图来源：https://github.com/huqingci1234/hmh-share/blob/main/reward.png
 
-## 用户指定的其他上游来源
-
-TVBoxOSC：https://github.com/CatVodTVOfficial/TVBoxOSC 。仅在实际采用其代码或资源时，按对应许可证和版权要求保留声明；不得将未经核实的来源关系表述为直接派生。
-
 ## 构建状态
 
-已将 YingShiCang 3.9.2 主应用工程纳入本仓库，包含 TV 播放与配置界面、Media3 / MPV / FFmpeg 原生构建、手机版触屏界面、三端独立构建变体及赞赏码原图。AVBox 和 TVBoxOS 参考源码按目录保留；其他上游来源按实际集成情况保留许可与归属说明。三端 APK 仍须通过正式签名构建、设备版本更新清单校验和 GitHub Release 验证后，才视为正式可用版本。
+已将 YingShiCang 3.9.2 主应用工程纳入本仓库，包含 TV 播放与配置界面、Media3 / MPV / FFmpeg 原生构建、手机版触屏界面、三端独立构建变体及赞赏码原图。AVBox 和 TVBoxOS 参考源码按目录保留；后续将优先把 TVBoxOSC 上游中经审查的成熟功能移植到当前工程。三端 APK 仍须通过正式签名构建、设备版本更新清单校验和 GitHub Release 验证后，才视为正式可用版本。
