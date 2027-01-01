@@ -54,6 +54,16 @@ android {
         }
     }
 
+    // The tablet variant uses the touch UI and its sw600dp layouts, not the TV Leanback UI.
+    // Keep mobile and tablet independently buildable while sharing the same responsive UI sources.
+    sourceSets {
+        tablet {
+            java.srcDirs += ['src/mobile/java']
+            res.srcDirs += ['src/mobile/res']
+            manifest.srcFile 'src/mobile/AndroidManifest.xml'
+        }
+    }
+
     buildFeatures {
         buildConfig = true
         viewBinding = true
