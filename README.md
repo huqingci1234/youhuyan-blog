@@ -44,10 +44,4 @@ TVBoxOSC：https://github.com/CatVodTVOfficial/TVBoxOSC 。仅在实际采用其
 
 ## 构建状态
 
-已提交 Android 工程启动底座：Gradle 工程入口、TV / mobile / tablet 三个构建变体、基础启动 Activity、资源与 Manifest，并启用手动 GitHub Actions APK 构建工作流。该启动界面仅用于验证三端工程结构，不代表影视播放内核已接入。\n\n下一阶段仍需导入并融合 YingShiCang 3.9.2 的完整 TV / 播放工程，筛选整合 AVBox 共享模块，完成原生电视设置页、赞赏支持界面、Android 6.0 兼容性处理、三端构建和设备测试。目前尚未产出可用 APK。
-
-
-## 最近更新
-
-**3.9.2**
-- **三端工程** 整理 TV、手机版和平板版的独立构建与发布基础。
+已将 YingShiCang 3.9.2 主应用工程纳入本仓库，包含 TV 播放与配置界面、Media3 / MPV / FFmpeg 原生构建、手机版触屏界面、三端独立构建变体及赞赏码原图。AVBox、TVBoxOS 和 TVBoxOSC 参考源码按目录保留。三端 APK 仍须通过正式签名构建、设备版本更新清单校验和 GitHub Release 验证后，才视为正式可用版本。
