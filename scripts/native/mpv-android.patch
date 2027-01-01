@@ -33,11 +33,10 @@ index 90e6de2..4bbefd9 100755
  android_cmake_install "$av3a_build"
  
 diff --git a/buildscripts/include/cmake-android.sh b/buildscripts/include/cmake-android.sh
-index a14b6e9..4e0ace8 100644
+index a14b6e9..4e0ace8 100755
 --- a/buildscripts/include/cmake-android.sh
 +++ b/buildscripts/include/cmake-android.sh
 @@ -24,21 +24,22 @@ android_cmake_setup () {
- android_cmake_setup () {
 -	local source_dir=$1
 -	local build_dir=$2
 -	shift 2
@@ -78,3 +77,17 @@ index a14b6e9..4e0ace8 100644
 +		-DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
 +		"$@"
  }
+diff --git a/buildscripts/include/download-deps.sh b/buildscripts/include/download-deps.sh
+--- a/buildscripts/include/download-deps.sh
++++ b/buildscripts/include/download-deps.sh
+@@ -115,6 +115,6 @@
+ # fontconfig
+ if [ ! -d fontconfig ]; then
+-	mkdir fontconfig
+-	$WGET https://gitlab.freedesktop.org/fontconfig/fontconfig/-/archive/${v_fontconfig}/fontconfig-${v_fontconfig}.tar.gz -O - | \
+-		tar -xz -C fontconfig --strip-components=1
++	# GitLab's Anubis challenge can return HTML with HTTP 200 in CI.
++	# Use the upstream-tagged mirror and pin the exact upstream release commit.
++	clone_ci_commit https://skia.googlesource.com/third_party/fontconfig \
++		0f236723a3c26bd9745e32ba2b3ee21e5f809295 fontconfig
+ fi
