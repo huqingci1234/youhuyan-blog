@@ -21,12 +21,12 @@ import java.util.Set;
 
 /** The public, published release and its existing multi-ABI publication manifest. */
 public final class GitHubRelease {
-    public static final String API_URL = "https://api.github.com/repos/LuckyWDGS/YingShiCang/releases/latest";
+    public static final String API_URL = "https://api.github.com/repos/huqingci1234/youhuyan-blog/releases/latest";
     public static final int MAX_RELEASE_BYTES = 1_048_576;
     public static final int MAX_MANIFEST_BYTES = 262_144;
     private static final long MAX_APK_BYTES = 300_000_000;
-    private static final String WEB_ROOT = "https://github.com/LuckyWDGS/YingShiCang/releases/";
-    private static final String API_ROOT = "https://api.github.com/repos/LuckyWDGS/YingShiCang/releases/";
+    private static final String WEB_ROOT = "https://github.com/huqingci1234/youhuyan-blog/releases/";
+    private static final String API_ROOT = "https://api.github.com/repos/huqingci1234/youhuyan-blog/releases/";
     private static final String MANIFEST = "release-manifest.json";
     private static final String NO_NOTES = "此版本未提供更新说明。";
 
