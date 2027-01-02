@@ -139,6 +139,17 @@ jobs:
             cp "app/build/outputs/apk/$FLAVOR/release/$FLAVOR-armeabi_v7a.apk" "$ARMV7"
             python3 scripts/github_release_manifest.py \
               --flavor "$FLAVOR" --arm64 "$ARM64" --armv7 "$ARMV7" --output "$OUT/$MANIFEST"
+          AAPT="$(find "$ANDROID_HOME/build-tools" -maxdepth 2 -type f -name aapt | sort -V | tail -n1)"
+          if [ -z "$AAPT" ]; then echo "Android aapt tool not found." >&2; exit 1; fi
+          for APK in "$OUT"/*.apk; do
+            BADGING="$("$AAPT" dump badging "$APK")"
+            if ! grep -Fq "application-label:\u0027影视仓\u0027" <<< "$BADGING"; then
+              echo "APK application label is not exactly 影视仓: $APK" >&2
+              grep "^application-label" <<< "$BADGING" >&2 || true
+              exit 1
+            fi
+          done
+          echo "Verified exact application label 影视仓 in all six APKs."
           done
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "Prepared six signed APKs and three flavor manifests for $VERSION."
