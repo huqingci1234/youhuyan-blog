@@ -30,4 +30,4 @@
 - 正式发布前必须通过三端测试、正式签名校验和发布附件验证。
 
 ## 当前版本
-- Current version is 3.9.2 / versionCode 139 (tag v3.9.2).
+- Current version is 6.9.6 / versionCode 140 (tag v6.9.6).
