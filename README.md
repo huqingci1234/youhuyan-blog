@@ -62,6 +62,11 @@ APP 设置中提供独立的「赞赏支持」入口，展示主网站原有的�
 
 原图来源：https://github.com/huqingci1234/hmh-share/blob/main/reward.png
 
+## 当前发布版本
+
+- 下一正式发布版本：**6.9.6**（versionCode 140，Release 标签 `v6.9.6`）。
+- `3.9.2` 仅保留为 LuckyWDGS/YingShiCang 上游主应用基线版本，不再作为尤湖沿应用的对外版本号。
+
 ## 构建状态
 
 已将 YingShiCang 3.9.2 主应用工程纳入本仓库，包含 TV 播放与配置界面、Media3 / MPV / FFmpeg 原生构建、手机版触屏界面、三端独立构建变体及赞赏码原图。AVBox 和 TVBoxOS 参考源码按目录保留；后续将优先把 TVBoxOSC 上游中经审查的成熟功能移植到当前工程。三端 APK 仍须通过正式签名构建、设备版本更新清单校验和 GitHub Release 验证后，才视为正式可用版本。
